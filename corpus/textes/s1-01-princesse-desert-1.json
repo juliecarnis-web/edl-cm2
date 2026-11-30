@@ -1,0 +1,70 @@
+{
+  "id": "princesse-desert-1",
+  "titre": "La princesse du désert (1)",
+  "auteur": "Marilyn Plénard",
+  "oeuvre": "Contes de femmes libres, courageuses et sages",
+  "editeur": "La Martinière",
+  "annee": 2021,
+  "serie": "Série 1 · Livret A · n° 1",
+  "temps": "imparfait et passé simple (dialogues au présent)",
+  "droits": "protégé",
+  "validé": false,
+  "phrases": [
+    {
+      "phrase": "[Un/DI roi]S, croyant posséder toutes/DIND? les/DA qualités et détenir la/DA vérité sur tout, ne supportait{supporter|3s|imp|=supporte} pas qu'[on]S le/PRP contredise{contredire|3s|x}.",
+      "validé": false
+    },
+    {
+      "phrase": "[Il]S était{être|3s|imp|=est} évidemment/ADV comme tout/DIND? le/DA monde : [il]S n'avait{avoir|3s|imp|=a} pas toujours/ADV tort mais [il]S n'avait{avoir|3s|imp|=a} pas toujours/ADV raison non plus.",
+      "validé": false
+    },
+    {
+      "phrase": "[Le/DA souverain]S avait{avoir|3s|imp|=a} trois/DNU grandes filles, à qui [il]S faisait{faire|3s|imp|=fait} tout/DIND? le/DA temps la/DA morale.",
+      "validé": false
+    },
+    {
+      "phrase": "[Deux des/DA princesses]Sf lui donnaient{donner|3p|imp|=donnent} invariablement/ADV raison.",
+      "validé": false
+    },
+    {
+      "phrase": "– [Vous]S êtes{être|2p} en vie grâce à moi.",
+      "validé": false
+    },
+    {
+      "phrase": "– Père, de par ma/DPO naissance, [j']S obéis{obéir|1s} aux/DA lois du/DA royaume.",
+      "validé": false
+    },
+    {
+      "phrase": "Mais [ma/DPO vie]Sf m'appartient{appartenir|3s} et [mon/DPO sort]S est{être|3s} entre mes/DPO mains.",
+      "validé": false
+    },
+    {
+      "phrase": "[Le/DA monarque]S fronça{froncer|3s|ps|=fronce} les/DA sourcils, [ses/DPO yeux]S lancèrent{lancer|3p|ps|=lancent} des/DI éclairs, [ses/DPO lèvres]Sf tremblotèrent{trembloter|3p|ps|=tremblotent} de rage.",
+      "validé": false
+    },
+    {
+      "phrase": "[Il]S proféra{proférer|3s|ps|=profère}, menaçant :",
+      "validé": false
+    },
+    {
+      "phrase": "[Le/DA roi]S fit{faire|3s|ps|=fait} jeter sa/DPO fille en prison.",
+      "validé": false
+    },
+    {
+      "phrase": "Et [elle]Sf y croupit{croupir|3s|ps|=croupit} des/DI années.",
+      "validé": false
+    },
+    {
+      "phrase": "[Son/DPO teint]S perdit{perdre|3s|ps|=perd} de ses/DPO couleurs, son/DPO maintien parfait de sa/DPO prestance.",
+      "validé": false
+    },
+    {
+      "phrase": "À chaque/DIND fois qu'[il]S venait{venir|3s|imp|=vient}, [il]S lui serinait{seriner|3s|imp|=serine} la/DA même rengaine :",
+      "validé": false
+    },
+    {
+      "phrase": "Ce/DDE à quoi [la/DA princesse]Sf répondait{répondre|3s|imp|=répond} :",
+      "validé": false
+    }
+  ]
+}

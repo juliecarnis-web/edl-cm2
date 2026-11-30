@@ -1,0 +1,12 @@
+{
+  "name": "etude-de-la-langue-cm2",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Application web d'entraînement en étude de la langue pour le CM2 (leçons, méthodes, exercices sur des textes littéraires, mode TNI).",
+  "scripts": {
+    "corpus": "node tools/corpus.mjs",
+    "test": "node tools/corpus.mjs && node tests/run.mjs",
+    "start": "npx --yes serve public"
+  },
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,314 @@
+[
+  {
+    "id": "princesse-desert-1",
+    "titre": "La princesse du désert (1)",
+    "auteur": "Marilyn Plénard",
+    "droits": "protégé",
+    "phrases": 14,
+    "validées": 0
+  },
+  {
+    "id": "princesse-desert-2",
+    "titre": "La princesse du désert (2)",
+    "auteur": "Marilyn Plénard",
+    "droits": "protégé",
+    "phrases": 21,
+    "validées": 0
+  },
+  {
+    "id": "montagne-1",
+    "titre": "La montagne aux trois questions (1)",
+    "auteur": "Béatrice Tanaka",
+    "droits": "protégé",
+    "phrases": 36,
+    "validées": 0
+  },
+  {
+    "id": "montagne-2",
+    "titre": "La montagne aux trois questions (2)",
+    "auteur": "Béatrice Tanaka",
+    "droits": "protégé",
+    "phrases": 24,
+    "validées": 0
+  },
+  {
+    "id": "bufflon-blanc-1",
+    "titre": "Le bufflon blanc (1)",
+    "auteur": "Fabienne Thiéry",
+    "droits": "protégé",
+    "phrases": 23,
+    "validées": 0
+  },
+  {
+    "id": "bufflon-blanc-2",
+    "titre": "Le bufflon blanc (2)",
+    "auteur": "Fabienne Thiéry",
+    "droits": "protégé",
+    "phrases": 25,
+    "validées": 0
+  },
+  {
+    "id": "homme-pierres-1",
+    "titre": "L'homme qui levait les pierres (1)",
+    "auteur": "Jean-Claude Mourlevat",
+    "droits": "protégé",
+    "phrases": 20,
+    "validées": 0
+  },
+  {
+    "id": "homme-pierres-2",
+    "titre": "L'homme qui levait les pierres (2)",
+    "auteur": "Jean-Claude Mourlevat",
+    "droits": "protégé",
+    "phrases": 36,
+    "validées": 0
+  },
+  {
+    "id": "dix-soleils-1",
+    "titre": "Les dix soleils (1)",
+    "auteur": "Guillaume Olive",
+    "droits": "protégé",
+    "phrases": 14,
+    "validées": 0
+  },
+  {
+    "id": "dix-soleils-2",
+    "titre": "Les dix soleils (2)",
+    "auteur": "Guillaume Olive",
+    "droits": "protégé",
+    "phrases": 18,
+    "validées": 0
+  },
+  {
+    "id": "canard-1",
+    "titre": "Le vilain petit canard (1)",
+    "auteur": "Hans Christian Andersen (adapt. Pascale Bézu)",
+    "droits": "protégé",
+    "phrases": 23,
+    "validées": 0
+  },
+  {
+    "id": "canard-2",
+    "titre": "Le vilain petit canard (2)",
+    "auteur": "Hans Christian Andersen (adapt. Pascale Bézu)",
+    "droits": "protégé",
+    "phrases": 17,
+    "validées": 0
+  },
+  {
+    "id": "riquet-1",
+    "titre": "Riquet à la loupe (1)",
+    "auteur": "Jean-Pierre Kerloc'h",
+    "droits": "protégé",
+    "phrases": 24,
+    "validées": 0
+  },
+  {
+    "id": "riquet-2",
+    "titre": "Riquet à la loupe (2)",
+    "auteur": "Jean-Pierre Kerloc'h",
+    "droits": "protégé",
+    "phrases": 22,
+    "validées": 0
+  },
+  {
+    "id": "cyrano-1",
+    "titre": "Cyrano (1)",
+    "auteur": "Taï-Marc Le Thanh",
+    "droits": "protégé",
+    "phrases": 21,
+    "validées": 0
+  },
+  {
+    "id": "cyrano-2",
+    "titre": "Cyrano (2)",
+    "auteur": "Taï-Marc Le Thanh",
+    "droits": "protégé",
+    "phrases": 13,
+    "validées": 0
+  },
+  {
+    "id": "coyote-soleil",
+    "titre": "Coyote et le soleil",
+    "auteur": "Hélène Fouré-Selter",
+    "droits": "protégé",
+    "phrases": 19,
+    "validées": 0
+  },
+  {
+    "id": "six-aveugles",
+    "titre": "Les six aveugles et l'éléphant",
+    "auteur": "Alexandre Grela",
+    "droits": "protégé",
+    "phrases": 13,
+    "validées": 0
+  },
+  {
+    "id": "cahier-00",
+    "titre": "Cahier · 00 · Phrases affirmatives et négatives",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 20,
+    "validées": 0
+  },
+  {
+    "id": "cahier-02",
+    "titre": "Cahier · 02 · La phrase impérative",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 20,
+    "validées": 0
+  },
+  {
+    "id": "cahier-03",
+    "titre": "Cahier · 03 · Les déterminants",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 21,
+    "validées": 0
+  },
+  {
+    "id": "cahier-04",
+    "titre": "Cahier · 04 · Masculin et féminin",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 20,
+    "validées": 0
+  },
+  {
+    "id": "cahier-05",
+    "titre": "Cahier · 05 · Les types de phrases",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 20,
+    "validées": 0
+  },
+  {
+    "id": "cahier-06",
+    "titre": "Cahier · 06 · Phrases simples et complexes",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 30,
+    "validées": 0
+  },
+  {
+    "id": "cahier-07",
+    "titre": "Cahier · 07 · L'attribut du sujet",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 40,
+    "validées": 0
+  },
+  {
+    "id": "cahier-08",
+    "titre": "Cahier · 08 · La forme interrogative",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 20,
+    "validées": 0
+  },
+  {
+    "id": "cahier-09",
+    "titre": "Cahier · 09 · Imparfait et passé composé",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 30,
+    "validées": 0
+  },
+  {
+    "id": "cahier-10",
+    "titre": "Cahier · 10 · Groupe sujet et groupe verbal",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 40,
+    "validées": 0
+  },
+  {
+    "id": "cahier-12",
+    "titre": "Cahier · 12 · -er, -é ou -ais, -ait, -aient",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 32,
+    "validées": 0
+  },
+  {
+    "id": "cahier-13",
+    "titre": "Cahier · 13 · Épithète ou attribut",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 20,
+    "validées": 0
+  },
+  {
+    "id": "cahier-14",
+    "titre": "Cahier · 14 · Imparfait et passé simple",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 38,
+    "validées": 0
+  },
+  {
+    "id": "cahier-15",
+    "titre": "Cahier · 15 · Les adverbes",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 30,
+    "validées": 0
+  },
+  {
+    "id": "cahier-16",
+    "titre": "Cahier · 16 · Le futur",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 30,
+    "validées": 0
+  },
+  {
+    "id": "cahier-17",
+    "titre": "Cahier · 17 · GS, GV et compléments circonstanciels",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 30,
+    "validées": 0
+  },
+  {
+    "id": "cahier-18",
+    "titre": "Cahier · 18 · Compléments du verbe, du nom, de phrase",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 30,
+    "validées": 0
+  },
+  {
+    "id": "cahier-19",
+    "titre": "Cahier · 19 · Plus-que-parfait et passé composé",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 36,
+    "validées": 0
+  },
+  {
+    "id": "cahier-20",
+    "titre": "Cahier · 20 · Les classes grammaticales",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 30,
+    "validées": 0
+  },
+  {
+    "id": "cahier-21",
+    "titre": "Cahier · 21 · Les fonctions grammaticales",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 30,
+    "validées": 0
+  },
+  {
+    "id": "cahier-22",
+    "titre": "Cahier · 22 · COI ou complément du nom",
+    "auteur": "",
+    "droits": "autorisé",
+    "phrases": 30,
+    "validées": 0
+  }
+]
