@@ -24,12 +24,119 @@ import * as n15 from './n15.js';
 import * as n16 from './n16.js';
 import * as n19 from './n19.js';
 import * as n20 from './n20.js';
+import * as brut from './brut.js';
+import { byId as SBY } from '../textes.js';
+import { PLUR } from './classes.js';
 
 export const GENS = { '00': n00, '01': n01, '05': n05, '06': n06, '08': n08, '02': n02, '03': n03, '04': n04, '07': n07, '09': n09, '10': n10, '11': n11, '13': n13, '17': n17, '18': n18, '21': n21, '22': n22, '12': n12, '14': n14, '15': n15, '16': n16, '19': n19, '20': n20 };
 
-/** Fabrique un exercice (niveau 1 à 3) pour une notion. */
-export function makeExercise(id, level, rng = Math.random) {
-  return GENS[id].random(level, rng);
+// Conjugaison « brute » (sans phrase) dans les notions de conjugaison :
+// 'mix' = environ un exercice sur trois, 'brut' = uniquement, 'textes' = jamais.
+export const BRUT_IDS = Object.keys(brut.BRUT_TENSES);
+let conjMode = 'mix';
+export const setConjMode = (m) => { conjMode = ['mix', 'brut', 'textes'].includes(m) ? m : 'mix'; };
+export const getConjMode = () => conjMode;
+/** Pour une notion de conjugaison, tire au sort « brut » ou « phrase du texte » selon le réglage. */
+export const drawBrut = (id, rng = Math.random) => BRUT_IDS.includes(id) && (conjMode === 'brut' || (conjMode === 'mix' && rng() < 1 / 3));
+
+// ───── Support des exercices : longueur de la phrase ou extrait de plusieurs phrases ─────
+// 'toutes' | 'courte' (≤ 8 mots) | 'moyenne' (9 à 14 mots) | 'longue' (15 mots et plus) | 'extrait' (2 à 4 phrases d'un texte)
+export const SUPPORTS = ['toutes', 'courte', 'moyenne', 'longue', 'extrait'];
+let support = 'toutes';
+export const setSupport = (m) => { support = SUPPORTS.includes(m) ? m : 'toutes'; };
+export const getSupport = () => support;
+export const nWords = (sid) => SBY[sid]?.s.toks.filter((t) => t[1] & 2).length ?? 0;
+export const bandOf = (n) => (n <= 8 ? 0 : n <= 14 ? 1 : 2);
+const WANT = { courte: 0, moyenne: 1, longue: 2 };
+const hasSentence = (ex) => !!(ex?.sid && SBY[ex.sid]);
+/** Nombre de phrases différentes de chaque longueur [courtes, moyennes, longues] pour une notion. */
+const BANDS = {};
+export const bandsOf = (id) => (BANDS[id] ??= (() => { const b = [0, 0, 0]; for (const sid of new Set(GENS[id].all().map((e) => e.sid).filter((x) => x && SBY[x]))) b[bandOf(nWords(sid))]++; return b; })());
+const inText = (sid) => SBY[sid] && SBY[sid].t.kind !== 'manuel' && SBY[sid].t.phrases.length > 1;
+/** 0 = l'exercice correspond au support demandé ; plus c'est grand, plus il s'en éloigne. */
+function supportGap(ex) {
+  if (!ex?.sid || !SBY[ex.sid]) return 0; // exercice sans phrase (lexique) : toujours accepté
+  if (support in WANT) return Math.abs(bandOf(nWords(ex.sid)) - WANT[support]);
+  if (support === 'extrait') return inText(ex.sid) ? 0 : 1;
+  return 0;
+}
+
+// Extrait : pour « clique sur tous les… », l'élève cherche dans 2 à 4 phrases qui se suivent.
+const MERGE = {
+  '03|pick': () => 'tous les déterminants', '15|pick': () => 'tous les adverbes',
+  '01|verbes': () => 'tous les verbes conjugués', '06|pick': () => 'tous les verbes conjugués',
+  '02|pick': () => 'tous les verbes à l\'impératif',
+  '04|pick': (c) => (c === 'nom' ? 'tous les noms' : 'tous les adjectifs'),
+  '20|pick': (c) => `tous les ${c === 'verbe' ? 'verbes' : PLUR[c]}`,
+};
+const PICKS = {};
+const pickIndex = (id) => (PICKS[id] ??= new Map(GENS[id].all().filter((e) => e.kind === 'pick').map((e) => [e.key, e])));
+export function mergePick(id, ex, rng = Math.random) {
+  const parts = ex.key.split('|'), pre = parts.slice(0, 2).join('|');
+  if (!MERGE[pre] || !inText(ex.sid) || parts.at(-1) !== ex.sid) return null;
+  const x = SBY[ex.sid], ph = x.t.phrases, idx = pickIndex(id);
+  const keyFor = (sid) => [...parts.slice(0, -1), sid].join('|');
+  const get = (j) => (j === x.k ? ex : idx.get(keyFor(ph[j]?.id)));
+  for (const size of [4, 3, 2]) {
+    const starts = [];
+    for (let a = x.k - size + 1; a <= x.k; a++) if (a >= 0 && a + size <= ph.length && Array.from({ length: size }, (_, j) => get(a + j)).every(Boolean)) starts.push(a);
+    if (!starts.length) continue;
+    const ok = starts.filter((a0) => Array.from({ length: size }, (_, j) => get(a0 + j).pick.correct.length).reduce((u, v) => u + v, 0) <= 12);
+    if (!ok.length) continue; // pas plus de 12 mots à trouver
+    const a = ok[Math.floor(rng() * ok.length)];
+    const exs = Array.from({ length: size }, (_, j) => get(a + j));
+    const toks = [], P = { correct: [], optional: [], bold: [], ecran: [], what: {} };
+    for (const e of exs) {
+      const off = toks.length;
+      e.pick.toks.forEach((t, j) => toks.push(j === 0 && off ? { ...t, sp: true } : t));
+      for (const f of ['correct', 'optional', 'bold', 'ecran']) P[f].push(...(e.pick[f] || []).map((k) => k + off));
+      for (const [k, v] of Object.entries(e.pick.what || {})) P.what[Number(k) + off] = v;
+    }
+    const label = MERGE[pre](parts.length > 3 ? parts[2] : null);
+    const ans = exs.map((e) => e.answerHtml).filter(Boolean).join(', ');
+    const text = toks.map((t, k) => (k && t.sp ? ' ' : '') + t.w).join('').replace(/'/g, '’');
+    return {
+      ...ex, key: `${ex.key}|extrait|${ph[a].id}|${size}`, extract: 'merged', long: true,
+      instr: `Clique sur ${label} de l'extrait (il y en a ${P.correct.length}).`,
+      q: `<span class="phrase">${text}</span>`, qPlain: `Extrait : ${text}`,
+      pick: { ...ex.pick, toks, ...P, verb: null },
+      answer: P.correct.join(','), answerHtml: ans,
+      solution: ex.solution.map((st) => (ex.answerHtml && st.includes(ex.answerHtml) ? st.replace(ex.answerHtml, ans) : st).replace(/de la phrase/g, 'de l\'extrait').replace(/dans la phrase/g, 'dans l\'extrait')),
+    };
+  }
+  return null;
+}
+
+/** Fabrique un exercice (niveau 1 à 3) pour une notion. opts.brut force (true) ou interdit (false) la conjugaison brute. */
+export function makeExercise(id, level, rng = Math.random, opts = {}) {
+  const b = opts.brut ?? drawBrut(id, rng);
+  if (b && BRUT_IDS.includes(id)) return brut.random(id, level, rng);
+  if (support === 'toutes') return GENS[id].random(level, rng);
+  // Tirages successifs jusqu'à trouver une phrase de la longueur demandée (sinon la plus proche).
+  let best = null, gap = 9;
+  // Extrait : une fois sur deux, on cherche d'abord un « clique sur tous les… » à faire sur plusieurs phrases.
+  if (support === 'extrait' && Object.keys(MERGE).some((k) => k.startsWith(id + '|')) && rng() < 0.5) {
+    for (let t = 0; t < 40; t++) {
+      const ex = GENS[id].random(level, rng);
+      if (ex.kind === 'pick' && inText(ex.sid)) { const m = mergePick(id, ex, rng); if (m) return m; }
+    }
+  }
+  // Le premier tirage décide « exercice sur phrase » ou non (les exercices de lexique gardent leur part habituelle).
+  const first = GENS[id].random(level, rng);
+  if (!hasSentence(first)) return first;
+  let score = 1e9;
+  for (let t = 0; t < 80 && gap > 0; t++) {
+    const ex = t ? GENS[id].random(level, rng) : first;
+    if (!hasSentence(ex)) continue;
+    const g = supportGap(ex), sc = g;
+    if (sc < score) { best = ex; gap = g; score = sc; }
+  }
+  if (gap > 0) best = { ...best, offSupport: true };
+  if (support === 'extrait' && best.sid && inText(best.sid)) {
+    if (best.kind === 'pick') { const m = mergePick(id, best, rng); if (m) return m; }
+    return { ...best, extract: 'context' };
+  }
+  return best;
 }
 
 /** Exemple modelé (fixe) d'une notion. */
@@ -59,7 +166,21 @@ export function makeSet(id, levels, rng = Math.random) {
  * Retourne { valid, ok, msg }.
  */
 export function check(ex, response) {
-  if (ex.kind === 'input') {
+  if (ex.kind === 'table') {
+    const res = (response || []);
+    if (ex.rows.some((_, k) => !norm(res[k] || ''))) return { valid: false, ok: false, msg: `Remplis toutes les cases (${ex.rows.length}).` };
+    const cells = ex.rows.map((row, k) => checkInput(row, res[k]));
+    const ok = cells.every((c) => c.ok);
+    const msg = ok ? null : ex.rows.map((row, k) => (cells[k].ok ? '' : `<b>${row.label}</b> : ${cells[k].msg || `il fallait « ${row.answer} ».`}`)).filter(Boolean).join('<br>');
+    return { valid: true, ok, msg, cells: cells.map((c) => c.ok) };
+  }
+  if (ex.kind === 'input') return checkInput(ex, response);
+  return checkOther(ex, response);
+}
+
+/** Une réponse écrite (exercice « input » ou case d'un tableau). */
+function checkInput(ex, response) {
+  {
     let r = norm(response);
     if (!r) return { valid: false, ok: false, msg: 'Écris ta réponse dans la case.' };
     // L'élève peut recopier les petits mots déjà écrits devant le trou (s'éveille, n'a, il garde…).
@@ -73,6 +194,9 @@ export function check(ex, response) {
     if ((ex.accepted || [ex.answer]).some((a) => plain(a) === plain(r))) return { valid: true, ok: false, msg: 'Presque ! Regarde bien les accents et la cédille.' };
     return { valid: true, ok: false, msg: ex.fallback || null };
   }
+}
+
+function checkOther(ex, response) {
   if (ex.kind === 'choice') {
     if (response === null || response === undefined) return { valid: false, ok: false, msg: 'Choisis une réponse.' };
     const ok = ex.correct.includes(response);

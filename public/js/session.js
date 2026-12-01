@@ -1,5 +1,5 @@
 // Fabrication d'une série d'exercices à partir des notions choisies.
-import { makeExercise } from './gen/index.js';
+import { makeExercise, drawBrut } from './gen/index.js';
 import { shuffle, pick, ri } from './lib.js';
 import * as store from './store.js';
 
@@ -31,9 +31,11 @@ export function orderFor(ids, count, spread, rng) {
  * Retourne un tableau de groupes : [{ notion, cards: [exercice, …] }].
  */
 export function buildGroups({ ids, count, levels = [1, 2, 3], side = true, spread = 'mix', rng = Math.random }) {
-  const mk = (id, lv) => makeExercise(id, lv, rng);
   const seen = new Set(), groups = [];
   for (const id of orderFor(ids, count, spread, rng)) {
+    // Même type d'exercice (phrase du texte ou conjugaison brute) pour tous les niveaux d'un écran.
+    const brut = drawBrut(id, rng);
+    const mk = (i, lv) => makeExercise(i, lv, rng, { brut });
     const lvls = side ? [...levels].sort() : [pick(rng, levels)];
     const cards = [];
     for (const lv of lvls) {

@@ -1,17 +1,21 @@
 // Étude de la langue CM2 — routeur et écrans : Accueil, Apprendre, Réviser, S'entraîner.
 import { NOTIONS, byId } from './content/notions.js';
 import { TEXTS } from './content/corpus.js';
-import { makeModel, makeSet, makeExercise } from './gen/index.js';
+import { makeModel, makeSet, makeExercise, setConjMode, setSupport, bandsOf, BRUT_IDS } from './gen/index.js';
 import { renderVizList } from './viz.js';
 import { mountExercise } from './exercise.js';
 import { buildSession } from './session.js';
 import * as store from './store.js';
-import { $, $$, pickerHtml, pickerTools, wirePicker, orderedIds, solutionHtml, stripHtml, stars, notionLabel } from './ui.js';
+import { CONJ_FIELD, SUPPORT_FIELD, supportNoteText, $, $$, pickerHtml, pickerTools, wirePicker, orderedIds, solutionHtml, stripHtml, stars, notionLabel } from './ui.js';
 import { pickHtml } from './exercise.js';
 import { mountClassSetup } from './classroom.js';
 import { buildConceptSet, buildConcept, conceptTotal } from './content/qcm.js';
 
 const app = document.getElementById('app');
+setConjMode(store.getPref('conjMode', 'mix'));
+// Hauteur réelle de l'en-tête : l'écran d'exercice occupe exactement le reste de la fenêtre.
+const setHH = () => { const h = document.querySelector('.site-header'); if (h) document.documentElement.style.setProperty('--hh', `${h.offsetHeight}px`); };
+setHH(); window.addEventListener('resize', setHH);
 let current = null; // écran courant : { destroy() }
 
 export function setView(html, { title = '', tni = false } = {}) {
@@ -148,7 +152,7 @@ function startLearn(ids) {
     } else {
       if (!L.exs.length) {
         store.setLearned(n.id);
-        L.exs = makeSet(n.id, [1, 1, 2, 2, 3]); L.ei = 0; L.results = [];
+        setConjMode(store.getPref('conjMode', 'mix')); setSupport('toutes'); L.exs = makeSet(n.id, [1, 1, 2, 2, 3]); L.ei = 0; L.results = [];
       }
       exercise();
     }
@@ -227,10 +231,11 @@ function reviseSelect() {
 
 // ───────────────────────────── S'entraîner ─────────────────────────────
 function trainSelect() {
+  setConjMode(store.getPref('conjMode', 'mix'));
   mount(null);
   const fromUrl = idsFromParams(params());
   const selected = fromUrl.size ? fromUrl : new Set(store.getPref('trainSel', []).filter((id) => byId[id]));
-  const cfg = { count: store.getPref('trainCount', 10), level: store.getPref('trainLevel', 'adapt'), time: store.getPref('trainTime', 0), spread: 'mix', withText: store.getPref('trainText', false) };
+  const cfg = { count: store.getPref('trainCount', 10), level: store.getPref('trainLevel', 'adapt'), time: store.getPref('trainTime', 0), spread: 'mix', conj: store.getPref('conjMode', 'mix'), support: store.getPref('trainSupport', store.getPref('trainText', false) ? 'extrait' : 'toutes') };
   const chip = (group, val, label, cur) => `<button type="button" class="chip" data-g="${group}" data-v="${val}" aria-pressed="${String(cur) === String(val)}">${label}</button>`;
   setView(`
     <h1>S'entraîner</h1>
@@ -240,7 +245,8 @@ function trainSelect() {
       <div class="field"><span class="lab">Nombre d'exercices</span><div class="chips" id="g-count">${[5, 10, 15, 20].map((v) => chip('count', v, v, cfg.count)).join('')}</div></div>
       <div class="field"><span class="lab">Difficulté</span><div class="chips" id="g-level">${chip('level', 'adapt', 'Adaptée à moi', cfg.level)}${chip('level', 1, 'Niveau 1', cfg.level)}${chip('level', 2, 'Niveau 2', cfg.level)}${chip('level', 3, 'Niveau 3', cfg.level)}${chip('level', 'mix', 'Mélangée', cfg.level)}</div></div>
       <div class="field"><span class="lab">Chronomètre (par exercice)</span><div class="chips" id="g-time">${chip('time', 0, 'Sans chrono', cfg.time)}${[15, 20, 30, 45].map((v) => chip('time', v, `${v} s`, cfg.time)).join('')}</div></div>
-      <label class="switch"><input type="checkbox" id="wtx" ${cfg.withText ? 'checked' : ''}> Avec le texte : je lis aussi les phrases qui entourent la phrase de l'exercice</label>
+      ${CONJ_FIELD(chip, cfg.conj)}
+      ${SUPPORT_FIELD(chip, cfg.support)}
     </div>
     <div class="actions"><button class="btn big" id="go" disabled>C'est parti →</button></div>`, { title: "S'entraîner" });
   const upd = () => {
@@ -248,21 +254,25 @@ function trainSelect() {
     $('.count').textContent = n ? `${n} notion${n > 1 ? 's' : ''} choisie${n > 1 ? 's' : ''}` : 'Aucune notion choisie';
     $('#go').disabled = !n;
     store.setPref('trainSel', orderedIds(selected));
+    supNote();
   };
+  const supNote = () => { const el = $('#supnote'); if (el) el.textContent = supportNoteText(orderedIds(selected), cfg.support, bandsOf); };
   wirePicker(app, selected, upd);
   upd();
-  $('#wtx').addEventListener('change', (e) => { cfg.withText = e.target.checked; store.setPref('trainText', cfg.withText); });
   $$('.chip', app).forEach((b) => b.addEventListener('click', () => {
     const g = b.dataset.g, raw = b.dataset.v;
-    cfg[g] = raw === 'adapt' || raw === 'mix' ? raw : Number(raw);
+    cfg[g] = g === 'conj' || g === 'support' || raw === 'adapt' || raw === 'mix' ? raw : Number(raw);
     $$(`.chip[data-g="${g}"]`, app).forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
-    store.setPref('train' + g[0].toUpperCase() + g.slice(1), cfg[g]);
+    if (g === 'conj') { store.setPref('conjMode', raw); setConjMode(raw); }
+    else if (g === 'support') { store.setPref('trainSupport', raw); supNote(); }
+    else store.setPref('train' + g[0].toUpperCase() + g.slice(1), cfg[g]);
   }));
   $('#go').addEventListener('click', () => runTraining(orderedIds(selected), cfg));
 }
 
 function runTraining(ids, cfg, presetItems = null, opts = {}) {
   const concept = !!opts.concept, viewTitle = concept ? 'Réviser' : "S'entraîner";
+  if (!concept) setSupport(cfg.support || 'toutes');
   const items = presetItems || (concept ? buildConceptSet({ ids, count: cfg.count }) : buildSession({ ids, count: cfg.count, level: cfg.level }));
   const T = { i: 0, results: [], ctl: null };
   mount({ destroy: () => T.ctl?.destroy?.() });
@@ -272,7 +282,7 @@ function runTraining(ids, cfg, presetItems = null, opts = {}) {
     const ex = items[T.i];
     setView(`<div class="prog"><span class="tag">${T.i + 1} / ${items.length}</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${items.length}" aria-valuenow="${T.i}"><i style="width:${(T.i / items.length) * 100}%"></i></div><span class="tag">${notionLabel(ex.notion).split(' · ')[0]}${concept ? '' : ` · niveau ${ex.level}`}</span></div><div id="exo"></div>`, { title: viewTitle });
     T.ctl = mountExercise($('#exo'), ex, {
-      attempts: 1, timeLimit: cfg.time, withText: !!cfg.withText, nextLabel: T.i === items.length - 1 ? 'Voir mon bilan →' : 'Suivant →',
+      attempts: 1, timeLimit: cfg.time, nextLabel: T.i === items.length - 1 ? 'Voir mon bilan →' : 'Suivant →',
       onDone: (r) => { T.results.push({ ex, ...r }); (concept ? store.recordConcept : store.recordResult)(ex.notion, r.ok); T.i++; next(); },
     });
   }
@@ -302,7 +312,7 @@ function runTraining(ids, cfg, presetItems = null, opts = {}) {
 }
 
 // Les erreurs sont refaites avec une nouvelle phrase, même notion, même niveau.
-const regen = (ex) => (ex.concept ? buildConcept(ex.notion, Number(ex.key.split('|')[2])) : makeExercise(ex.notion, ex.level));
+const regen = (ex) => (ex.concept ? buildConcept(ex.notion, Number(ex.key.split('|')[2])) : makeExercise(ex.notion, ex.level, Math.random, { brut: !!ex.brut }));
 
 // ───────────────────────────── Routeur ─────────────────────────────
 function route() {

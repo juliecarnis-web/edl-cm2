@@ -19,10 +19,11 @@ export function pickHtml(ex, { buttons = true, show = null } = {}) {
 
 /** Bandeau « Dans le texte » : phrases voisines (option « Avec le texte »). */
 export function contextHtml(ex) {
-  const c = ex.sid && context(ex.sid);
+  const c = ex.sid && context(ex.sid, ex.extract === 'context' ? 4 : 2);
   if (!c || (!c.prev && !c.next)) return '';
-  return `<div class="ctx"><span class="lab">Dans le texte · ${esc(c.title)}</span>${c.prev ? esc(c.prev) + ' ' : ''}<span class="now">[…]</span>${c.next ? ' ' + esc(c.next) : ''}</div>`;
+  return `<div class="ctx"><span class="lab">${ex.extract ? 'Lis l’extrait' : 'Dans le texte'} · ${esc(c.title)}</span>${c.prev ? esc(c.prev) + ' ' : ''}<span class="now" title="phrase de l’exercice">[…]</span>${c.next ? ' ' + esc(c.next) : ''}</div>`;
 }
+const offNote = (ex) => (ex.offSupport ? '<p class="vnote offs">Pas assez de phrases de cette longueur pour cet exercice : voici la plus proche.</p>' : '');
 
 /**
  * opts : { attempts = 1, timeLimit = 0 (s), hintBtn = false, nextLabel = 'Suivant →', onDone(result) }
@@ -36,6 +37,10 @@ export function mountExercise(root, ex, opts = {}) {
   const selected = new Set();
 
   const body = (() => {
+    if (ex.kind === 'table') {
+      return `<form class="ex-form tab" novalidate><table class="cjgrid in"><caption>${esc(ex.cap)}</caption><tbody>${ex.rows.map((r, k) => `<tr><th scope="row"><label for="c${k}">${esc(r.label)}</label></th><td><input id="c${k}" data-r="${k}" class="ex-input cell" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><span class="fix"></span></td></tr>`).join('')}</tbody></table>
+        <button class="btn big" type="submit">Valider</button></form>`;
+    }
     if (ex.kind === 'input') {
       return `<form class="ex-form" novalidate>
         <label class="sr-only" for="ans">Ta réponse</label>
@@ -50,8 +55,8 @@ export function mountExercise(root, ex, opts = {}) {
 
   root.innerHTML = `<div class="ex">
     <p class="ex-instr">${ex.instr}</p>
-    ${withText ? contextHtml(ex) : ''}
-    ${ex.q || ex.kind === 'pick' ? `<div class="ex-q${ex.long ? ' phrase' : ''}${ex.kind === 'pick' ? ' toks' : ''}">${ex.kind === 'pick' ? pickHtml(ex) : ex.q}</div>` : ''}
+    ${withText || ex.extract === 'context' ? contextHtml(ex) : ''}${offNote(ex)}
+    ${(ex.q || ex.kind === 'pick') && ex.kind !== 'table' ? `<div class="ex-q${ex.long ? ' phrase' : ''}${ex.concept ? ' concept' : ''}${ex.kind === 'pick' ? ' toks' : ''}">${ex.kind === 'pick' ? pickHtml(ex) : ex.q}</div>` : ''}
     ${ex.src ? `<p class="src">${ex.src}</p>` : ''}
     ${timeLimit ? `<div class="timer" aria-hidden="true"><i></i></div><p class="timer-txt" aria-live="off"></p>` : ''}
     ${body}
@@ -62,7 +67,8 @@ export function mountExercise(root, ex, opts = {}) {
   const q = (s) => root.querySelector(s);
   root.querySelector('.ex').__ex = ex; // accessible aux tests automatiques
   const fb = q('.ex-fb'), sol = q('.ex-sol'), actions = q('.ex-actions');
-  const input = q('#ans');
+  const input = q('#ans') || q('.cell');
+  const cells = [...root.querySelectorAll('.cell')];
   const setFb = (cls, html) => { fb.innerHTML = html ? `<div class="fb ${cls}">${html}</div>` : ''; };
 
   if (hintBtn && ex.hint) {
@@ -102,6 +108,7 @@ export function mountExercise(root, ex, opts = {}) {
     markChoices();
     const why = ex.concept ? `<div class="why"><b>À retenir :</b> ${ex.why}</div>` : '';
     if (ok) setFb('ok', `<strong class="v">Bravo !</strong>Bonne réponse.${why}`);
+    else if (ex.kind === 'table') setFb('ko', `<strong class="v">${timedOut ? 'Temps écoulé' : 'Pas tout à fait'}</strong>${msg ? msg + '<br>' : ''}Les bonnes réponses sont écrites en vert dans le tableau.`);
     else setFb('ko', `<strong class="v">${timedOut ? 'Temps écoulé' : 'Pas tout à fait'}</strong>${msg ? msg + '<br>' : ''}La bonne réponse est <span class="ans">${ex.answerHtml}</span>${why}`);
     sol.innerHTML = ex.concept ? '' : ok
       ? '<div class="ex-actions"><button type="button" class="btn ghost small" data-show>Voir la méthode</button></div>'
@@ -120,7 +127,18 @@ export function mountExercise(root, ex, opts = {}) {
   }
   function go() { destroy(); onDone(result); }
 
+  function markCells(final) {
+    const res = check(ex, cells.map((c) => c.value)).cells || ex.rows.map((r, k) => !!cells[k].value && check({ ...r, kind: 'input' }, cells[k].value).ok);
+    cells.forEach((c, k) => {
+      const td = c.parentElement;
+      td.classList.toggle('good', res[k]); td.classList.toggle('bad', !res[k]);
+      if (final && !res[k]) td.querySelector('.fix').textContent = ex.rows[k].answer;
+    });
+    return res;
+  }
+
   function markChoices() {
+    if (ex.kind === 'table') { markCells(true); return; }
     if (ex.kind === 'input') return;
     if (ex.kind === 'pick') {
       root.querySelectorAll('button.tok').forEach((b) => {
@@ -144,6 +162,11 @@ export function mountExercise(root, ex, opts = {}) {
     tries++;
     if (res.ok) return finish(true);
     if (tries < attempts) {
+      if (ex.kind === 'table') {
+        setFb('ko', `<strong class="v">Pas tout à fait, corrige les cases en rouge !</strong>${res.msg || ''}`);
+        const r = markCells(false); cells[r.findIndex((x) => !x)]?.select();
+        return;
+      }
       setFb('ko', `<strong class="v">Pas tout à fait, essaie encore !</strong>${res.msg || 'Relis bien la consigne.'}`);
       if (input) { input.select(); input.focus(); }
       else root.querySelectorAll('button.choice').forEach((b) => {
@@ -157,7 +180,15 @@ export function mountExercise(root, ex, opts = {}) {
     finish(false, false, res.msg);
   }
 
-  if (input) q('form').addEventListener('submit', (e) => { e.preventDefault(); submit(input.value); });
+  if (ex.kind === 'table') {
+    q('form').addEventListener('submit', (e) => { e.preventDefault(); submit(cells.map((c) => c.value)); });
+    // Entrée passe à la case suivante tant qu'il reste des cases vides.
+    cells.forEach((c, k) => c.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const nextEmpty = cells.slice(k + 1).find((x) => !x.value.trim()) || cells.find((x) => !x.value.trim());
+      if (nextEmpty && nextEmpty !== c) { e.preventDefault(); nextEmpty.focus(); }
+    }));
+  } else if (input) q('form').addEventListener('submit', (e) => { e.preventDefault(); submit(input.value); });
   else if (ex.kind === 'pick') {
     root.querySelectorAll('button.tok').forEach((b) => b.addEventListener('click', () => {
       const k = Number(b.dataset.k);

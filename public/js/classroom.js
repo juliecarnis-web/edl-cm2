@@ -7,13 +7,16 @@ import { esc } from './lib.js';
 import { buildConceptSet, conceptTotal } from './content/qcm.js';
 import { renderVizList } from './viz.js';
 import * as store from './store.js';
-import { $, $$, pickerHtml, pickerTools, wirePicker, orderedIds, stripHtml, letter } from './ui.js';
+import { $, $$, pickerHtml, pickerTools, wirePicker, orderedIds, stripHtml, letter, CONJ_FIELD, SUPPORT_FIELD, supportNoteText } from './ui.js';
+import { setConjMode, setSupport, SUPPORTS, bandsOf } from './gen/index.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const TIMES = [0, 15, 20, 30, 45, 60, 90];
 
 function loadCfg(params) {
-  const cfg = { ids: [], mode: 'calcul', levels: [1, 2, 3], side: true, withText: false, count: 10, time: 30, auto: false, sound: true, spread: 'mix', fullscreen: true, ...store.getPref('classCfg', {}) };
+  const cfg = { ids: [], mode: 'calcul', levels: [1, 2, 3], side: true, withText: false, count: 10, time: 30, auto: false, sound: true, spread: 'mix', fullscreen: true, conj: 'mix', ...store.getPref('classCfg', {}) };
+  if (!cfg.support) cfg.support = cfg.withText ? 'extrait' : 'toutes';
+  cfg.withText = false;
   if (params.get('n')) cfg.ids = params.get('n').split(',').filter((id) => byId[id]);
   if (!Array.isArray(cfg.levels)) cfg.levels = [2];
   delete cfg.level;
@@ -21,7 +24,9 @@ function loadCfg(params) {
   const l = params.get('l');
   if (l) { const ls = [...new Set(l.split(',').map(Number).filter((v) => v >= 1 && v <= 3))].sort(); if (ls.length) cfg.levels = ls; }
   if (params.get('s')) cfg.side = params.get('s') !== '0';
-  if (params.get('x')) cfg.withText = params.get('x') === '1';
+  if (params.get('x') === '1') cfg.support = 'extrait';
+  if (SUPPORTS.includes(params.get('p'))) cfg.support = params.get('p');
+  if (['mix', 'textes', 'brut'].includes(params.get('v'))) cfg.conj = params.get('v');
   if (!cfg.levels.length) cfg.levels = [2];
   if (params.get('c')) cfg.count = clamp(Number(params.get('c')) || 10, 1, 60);
   if (params.get('t')) cfg.time = clamp(Number(params.get('t')) || 0, 0, 300);
@@ -46,7 +51,7 @@ export function mountClassSetup(ctx) {
     <div class="actions"><button class="btn big" id="launch" disabled>▶ Lancer la séance</button>
       <button class="btn ghost" id="copy">Copier le lien de cette séance</button><span class="vnote" id="copied" aria-live="polite"></span></div>`, { title: 'En classe' });
 
-  const link = () => `${location.origin}${location.pathname}#classe?n=${orderedIds(selected).join(',')}&m=${cfg.mode}&l=${cfg.levels.join(',')}&s=${cfg.side ? 1 : 0}&x=${cfg.withText ? 1 : 0}&c=${cfg.count}&t=${cfg.time}`;
+  const link = () => `${location.origin}${location.pathname}#classe?n=${orderedIds(selected).join(',')}&m=${cfg.mode}&l=${cfg.levels.join(',')}&s=${cfg.side ? 1 : 0}&p=${cfg.support}&v=${cfg.conj}&c=${cfg.count}&t=${cfg.time}`;
   const persist = () => { cfg.ids = orderedIds(selected); saveCfg(cfg); };
 
   function panel() {
@@ -59,7 +64,8 @@ export function mountClassSetup(ctx) {
       <div class="field"><span class="lab">Niveaux de difficulté <small>(un ou plusieurs)</small></span><div class="chips">${[1, 2, 3].map(lv).join('')}</div>
         <label class="switch" style="margin-top:10px"><input type="checkbox" data-t="side" ${cfg.side ? 'checked' : ''} ${cfg.levels.length > 1 ? '' : 'disabled'}> Afficher les exercices des niveaux choisis côte à côte sur le même écran (même procédure, niveaux différents)</label>
         ${cfg.levels.length > 1 ? '' : '<p class="vnote">Coche au moins deux niveaux pour afficher plusieurs exercices sur le même écran.</p>'}</div>`}
-      ${qcm ? '' : `<label class="switch"><input type="checkbox" data-t="withText" ${cfg.withText ? 'checked' : ''}> Avec le texte : afficher aussi les phrases qui entourent la phrase de l'exercice</label>`}
+      ${qcm ? '' : CONJ_FIELD((g, v, label) => chip(g, v, label), cfg.conj)}
+      ${qcm ? '' : SUPPORT_FIELD((g, v, label) => chip(g, v, label), cfg.support)}
       <div class="field"><span class="lab">${qcm ? 'Nombre de questions' : cfg.side && cfg.levels.length > 1 ? "Nombre d'écrans" : "Nombre d'exercices"}</span>
         <div class="stepper"><button type="button" data-step="count" data-d="-1" aria-label="Un exercice de moins">−</button><output aria-live="polite">${cfg.count}</output><button type="button" data-step="count" data-d="1" aria-label="Un exercice de plus">+</button></div>
         <div class="chips" style="margin-top:8px">${[5, 10, 15, 20].map((v) => chip('count', v, v)).join('')}</div></div>
@@ -73,8 +79,8 @@ export function mountClassSetup(ctx) {
     </div>`;
     $$('#panel .chip[data-g]').forEach((b) => b.addEventListener('click', () => {
       const g = b.dataset.g, v = b.dataset.v;
-      cfg[g] = g === 'mode' ? v : Number(v);
-      persist(); panel();
+      cfg[g] = g === 'mode' || g === 'conj' || g === 'support' ? v : Number(v);
+      persist(); panel(); supNote();
       if (g === 'mode') repick();
     }));
     $$('#panel [data-lv]').forEach((b) => b.addEventListener('click', () => {
@@ -103,7 +109,9 @@ export function mountClassSetup(ctx) {
     $('.count').textContent = n ? `${n} notion${n > 1 ? 's' : ''}` : 'Aucune notion choisie';
     $('#launch').disabled = !n;
     persist();
+    supNote();
   };
+  const supNote = () => { const el = $('#supnote'); if (el) el.textContent = supportNoteText(orderedIds(selected), cfg.support, bandsOf); };
   const repick = () => { $('#pk').innerHTML = pickerHtml(selected, cfg.mode === 'qcm' ? 'concept' : 'proc'); wirePicker(app(), selected, upd); upd(); };
   wirePicker(app(), selected, upd);
   upd();
@@ -128,11 +136,13 @@ function beep(freq = 880, dur = 0.3) {
   } catch { /* pas de son : tant pis */ }
 }
 
-const answerOf = (ex) => (ex.kind === 'choice' && ex.choices.length > 2 ? `<span>${letter(ex.correct[0])} — ${ex.choices[ex.correct[0]]}</span>` : ex.answerHtml);
-const ctxHtml = (ex) => { const c = ex.sid && context(ex.sid); return c && (c.prev || c.next) ? `<p class="fctx">${esc(c.prev)} <b>[…]</b> ${esc(c.next)}</p>` : ''; };
+const answerOf = (ex) => (ex.kind === 'table' ? ex.answerHtml : ex.kind === 'choice' && ex.choices.length > 2 ? `<span>${letter(ex.correct[0])} — ${ex.choices[ex.correct[0]]}</span>` : ex.answerHtml);
+const ctxHtml = (ex) => { const c = ex.sid && context(ex.sid, ex.extract === 'context' ? 4 : 2); return c && (c.prev || c.next) ? `<p class="fctx">${ex.extract ? '<span class="fctx-lab">Extrait · </span>' : ''}${esc(c.prev)} <b>[…]</b> ${esc(c.next)}</p>` : ''; };
 
 function play(cfg, ctx) {
   const qcm = cfg.mode === 'qcm';
+  setConjMode(cfg.conj || 'mix');
+  setSupport(qcm ? 'toutes' : cfg.support || 'toutes');
   const build = () => (qcm
     ? buildConceptSet({ ids: cfg.ids, count: cfg.count, spread: cfg.spread }).map((ex) => ({ notion: ex.notion, cards: [ex] }))
     : buildGroups({ ids: cfg.ids, count: cfg.count, levels: cfg.levels, side: cfg.side, spread: cfg.spread }));
@@ -207,19 +217,20 @@ function play(cfg, ctx) {
 
   function cardHtml(ex, multi) {
     const pick = ex.kind === 'pick';
-    const answer = S.state === 'answer' ? `<div class="fans"><p class="lab">Réponse</p><div class="val${ex.kind !== 'input' ? ' smaller' : ''}${pick ? ' phrase-ans' : ''}">${pick ? pickHtml(ex, { show: new Set(ex.pick.correct) }) : answerOf(ex)}</div>${ex.concept ? `<p class="fwhy">${ex.why}</p>` : ''}</div>` : '';
+    const tab = ex.kind === 'table';
+    const answer = S.state === 'answer' ? `<div class="fans${tab ? ' tab' : ''}"><p class="lab">Réponse</p><div class="val${ex.kind !== 'input' ? ' smaller' : ''}${pick ? ' phrase-ans' : ''}">${pick ? pickHtml(ex, { show: new Set(ex.pick.correct) }) : answerOf(ex)}</div>${ex.concept ? `<p class="fwhy">${ex.why}</p>` : ''}</div>` : '';
     const method = S.state === 'answer' && S.method && !ex.concept ? `<div class="fmethod"><ol class="sol">${ex.solution.map((x) => `<li>${x}</li>`).join('')}</ol>${renderVizList(ex.viz)}</div>` : '';
     const small = ex.kind !== 'input' || stripHtml(ex.qPlain ?? ex.q).length > 16;
-    const qHtml = pick ? (S.state === 'answer' ? '' : pickHtml(ex, { buttons: false })) : ex.q;
+    const qHtml = pick ? (S.state === 'answer' ? '' : pickHtml(ex, { buttons: false })) : tab && S.state === 'answer' ? '' : ex.q;
     return `<section class="fcard${multi ? ' multi' : ''}">${multi ? `<span class="lvl l${ex.level}">Niveau ${ex.level}</span>` : ''}
       ${multi && !shared ? `<p class="finstr">${ex.instr}</p>` : ''}
-      ${cfg.withText && !ex.concept ? ctxHtml(ex) : ''}
-      ${qHtml ? `<div class="fq${small ? ' smaller' : ''}${ex.concept || ex.long ? ' qtext' : ''}" role="heading" aria-level="2">${qHtml}</div>` : ''}${boardChoices(ex)}${answer}${ex.src && !multi ? `<p class="fsrc">${ex.src}</p>` : ''}${method}</section>`;
+      ${(cfg.withText || ex.extract === 'context') && !ex.concept ? ctxHtml(ex) : ''}
+      ${qHtml ? `<div class="fq${small ? ' smaller' : ''}${ex.concept || ex.long ? ' qtext' : ''}${tab ? ' cjq' : ''}" role="heading" aria-level="2">${qHtml}</div>` : ''}${boardChoices(ex)}${answer}${ex.src && !multi ? `<p class="fsrc">${ex.src}</p>` : ''}${method}</section>`;
   }
   let shared = true;
 
   function boardChoices(ex) {
-    if (ex.kind === 'input' || ex.kind === 'pick') return '';
+    if (ex.kind === 'input' || ex.kind === 'pick' || ex.kind === 'table') return '';
     const letters = ex.kind === 'choice' && ex.choices.length > 2;
     return `<div class="fchoices${ex.stack ? ' stack' : ''}">${ex.choices.map((c, k) => `<span>${letters ? `<b class="lt">${letter(k)}</b>` : ''}${c}</span>`).join('')}</div>`;
   }
@@ -260,7 +271,23 @@ function play(cfg, ctx) {
         <label class="switch"><input type="checkbox" data-t="sound" ${cfg.sound ? 'checked' : ''}> Signal sonore</label>
         <div class="actions"><button class="btn" data-close>Fermer</button></div></dialog>`;
     wire();
+    fit();
+    requestAnimationFrame(() => setTimeout(fit, 60));
     if (timed && S.remaining <= 3) paintTimer(S.remaining);
+  }
+
+  // Ajuste le zoom du contenu pour occuper au mieux l'écran sans débordement.
+  function fit() {
+    const m = $('.fmain');
+    if (!m) return;
+    const grow = !!m.querySelector('.qtext, .stack, .phrase-ans, .fcard.multi');
+    const ok = (z) => { m.style.setProperty('--z', z); return m.scrollHeight <= m.clientHeight && m.scrollWidth <= m.clientWidth; };
+    // Avec la méthode affichée, on garde une taille confortable et on laisse défiler si besoin.
+    let lo = m.classList.contains('compact') ? 0.75 : 0.4, hi = (m.classList.contains('multi') ? 1.6 : grow ? 1.35 : 1.1) * (innerHeight > innerWidth * 1.1 ? 1.5 : 1);
+    if (ok(hi)) return;
+    if (!ok(lo)) return;
+    for (let k = 0; k < 8; k++) { const mid = (lo + hi) / 2; if (ok(mid)) lo = mid; else hi = mid; }
+    m.style.setProperty('--z', (lo * 0.985).toFixed(3));
   }
 
   function wire() {
@@ -296,7 +323,7 @@ function play(cfg, ctx) {
     app().innerHTML = `<div class="flash fend"><div class="ftop"><span class="logo" aria-hidden="true"></span><span class="fnotion">Exercices flash · correction</span></div>
       <h1>Séance terminée ✓</h1>
       <p class="lead" style="text-align:center;margin:0 auto 18px">${items.length} ${qcm ? 'questions' : 'écran' + (items.length > 1 ? 's' : '')} · notions : ${cfg.ids.map((id) => byId[id].n).join(', ')}</p>
-      <div class="recap">${items.flatMap((g, k) => g.cards.map((ex) => `<div><small>${k + 1}. ${byId[ex.notion].short}${g.cards.length > 1 ? ` · niv. ${ex.level}` : ''}</small><span class="rq">${ex.concept ? ex.q : esc(ex.qPlain ?? stripHtml(ex.q))}</span><span class="ra">${ex.concept ? answerOf(ex) : `→ ${answerOf(ex)}`}</span></div>`)).join('')}</div>
+      <div class="recap">${items.flatMap((g, k) => g.cards.map((ex) => `<div><small>${k + 1}. ${byId[ex.notion].short}${g.cards.length > 1 ? ` · niv. ${ex.level}` : ''}</small><span class="rq">${ex.concept ? ex.q : esc(ex.qPlain ?? stripHtml(ex.q))}</span><span class="ra">${ex.concept ? answerOf(ex) : ex.kind === 'table' ? `→ ${esc(ex.answerLine)}` : `→ ${answerOf(ex)}`}</span></div>`)).join('')}</div>
       <footer class="fctrl"><button class="btn go" data-act="again">↺ Rejouer une séance</button><button class="btn ghost" data-act="print">🖨 Imprimer la correction</button>
         <button class="btn ghost" data-act="setup">Réglages</button><button class="btn ghost" data-act="home">Quitter</button></footer></div>`;
     $$('[data-act]').forEach((b) => b.addEventListener('click', () => {
@@ -324,10 +351,15 @@ function play(cfg, ctx) {
     else if (k === 'Escape' && !document.fullscreenElement) quit();
   }
   document.addEventListener('keydown', key);
+  let fitT = 0;
+  const refit = () => { clearTimeout(fitT); fitT = setTimeout(fit, 80); };
+  window.addEventListener('resize', refit);
+  document.fonts?.ready.then(refit);
 
   function cleanup() {
     stopTimer();
     document.removeEventListener('keydown', key);
+    window.removeEventListener('resize', refit);
     S.wake?.release?.().catch(() => {});
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     document.body.classList.remove('tni-play');

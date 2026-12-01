@@ -6,8 +6,9 @@
 import assert from 'node:assert/strict';
 import { loadCorpus } from '../tools/corpus.mjs';
 import { createRng, norm } from '../public/js/lib.js';
-import { present, presentAccepted } from '../public/js/conj.js';
-import { GENS, makeExercise, makeModel, check } from '../public/js/gen/index.js';
+import { present, presentAccepted, conjugate } from '../public/js/conj.js';
+import * as brut from '../public/js/gen/brut.js';
+import { GENS, makeExercise, makeModel, check, BRUT_IDS, setConjMode, setSupport, nWords, bandOf } from '../public/js/gen/index.js';
 import { renderViz } from '../public/js/viz.js';
 import { QCM, buildConcept, buildConceptSet } from '../public/js/content/qcm.js';
 import { NOTIONS } from '../public/js/content/notions.js';
@@ -152,6 +153,122 @@ for (const [id, qs] of Object.entries(QCM)) {
   ok(s.length === 20 && new Set(s.map((e) => e.key)).size === 20, 'séance', 'série de 20 exercices tous différents');
   const g = buildGroups({ ids, count: 8, levels: [1, 2, 3], side: true, rng: createRng(6) });
   ok(g.length === 8 && g.every((x) => x.cards.length === 3 && x.cards.map((c) => c.level).join() === '1,2,3'), 'TNI', 'écrans multi-niveaux');
+}
+
+// ───── 8. Conjugaison brute (verbes du livret) ─────
+{
+  // Table INDÉPENDANTE : il / nous au présent, à l'imparfait, au passé simple, au futur ; il au passé composé.
+  const REF_LIVRET = `chanter chante chantons chantait chantions chanta chantâmes chantera chanterons a_chanté
+être est sommes était étions fut fûmes sera serons a_été
+avoir a avons avait avions eut eûmes aura aurons a_eu
+faire fait faisons faisait faisions fit fîmes fera ferons a_fait
+dire dit disons disait disions dit dîmes dira dirons a_dit
+pouvoir peut pouvons pouvait pouvions put pûmes pourra pourrons a_pu
+aller va allons allait allions alla allâmes ira irons est_allé
+voir voit voyons voyait voyions vit vîmes verra verrons a_vu
+vouloir veut voulons voulait voulions voulut voulûmes voudra voudrons a_voulu
+venir vient venons venait venions vint vînmes viendra viendrons est_venu
+devoir doit devons devait devions dut dûmes devra devrons a_dû
+prendre prend prenons prenait prenions prit prîmes prendra prendrons a_pris
+trouver trouve trouvons trouvait trouvions trouva trouvâmes trouvera trouverons a_trouvé
+donner donne donnons donnait donnions donna donnâmes donnera donnerons a_donné
+parler parle parlons parlait parlions parla parlâmes parlera parlerons a_parlé
+mettre met mettons mettait mettions mit mîmes mettra mettrons a_mis
+savoir sait savons savait savions sut sûmes saura saurons a_su
+passer passe passons passait passions passa passâmes passera passerons a_passé
+regarder regarde regardons regardait regardions regarda regardâmes regardera regarderons a_regardé
+aimer aime aimons aimait aimions aima aimâmes aimera aimerons a_aimé
+croire croit croyons croyait croyions crut crûmes croira croirons a_cru
+demander demande demandons demandait demandions demanda demandâmes demandera demanderons a_demandé
+rester reste restons restait restions resta restâmes restera resterons est_resté
+répondre répond répondons répondait répondions répondit répondîmes répondra répondrons a_répondu
+entendre entend entendons entendait entendions entendit entendîmes entendra entendrons a_entendu
+penser pense pensons pensait pensions pensa pensâmes pensera penserons a_pensé
+arriver arrive arrivons arrivait arrivions arriva arrivâmes arrivera arriverons est_arrivé
+connaître connaît connaissons connaissait connaissions connut connûmes connaîtra connaîtrons a_connu
+devenir devient devenons devenait devenions devint devînmes deviendra deviendrons est_devenu
+sentir sent sentons sentait sentions sentit sentîmes sentira sentirons a_senti
+sembler semble semblons semblait semblions sembla semblâmes semblera semblerons a_semblé
+tenir tient tenons tenait tenions tint tînmes tiendra tiendrons a_tenu
+comprendre comprend comprenons comprenait comprenions comprit comprîmes comprendra comprendrons a_compris
+rendre rend rendons rendait rendions rendit rendîmes rendra rendrons a_rendu
+attendre attend attendons attendait attendions attendit attendîmes attendra attendrons a_attendu
+sortir sort sortons sortait sortions sortit sortîmes sortira sortirons est_sorti`;
+  for (const line of REF_LIVRET.split('\n')) {
+    const [inf, ...f] = line.trim().split(' ');
+    const want = [['pr', '3s'], ['pr', '1p'], ['imp', '3s'], ['imp', '1p'], ['ps', '3s'], ['ps', '1p'], ['fut', '3s'], ['fut', '1p'], ['pc', '3s']];
+    want.forEach(([t, p], k) => ok(conjugate(inf, t, p).form === f[k].replace('_', ' '), `livret ${inf} ${t} ${p}`, `${conjugate(inf, t, p).form} ≠ ${f[k]}`));
+  }
+  ok(conjugate('falloir', 'imp', '3s').form === 'fallait' && conjugate('falloir', 'pr', '1s').form === null, 'livret falloir', 'impersonnel');
+  ok(brut.LIVRET.length === REF_LIVRET.split('\n').length + 1, 'livret', 'tous les verbes du livret sont contrôlés (sauf falloir)');
+  let nb = 0;
+  for (const id of BRUT_IDS) {
+    const items = brut.all(id); nb += items.length;
+    ok(items.length >= 150, `brut ${id}`, `seulement ${items.length} exercices`);
+    for (const ex of items) {
+      const where = `[brut ${ex.key}]`;
+      total++;
+      if (!ex.solution || ex.solution.length !== 4) fail(where, '4 étapes');
+      if (/undefined|NaN|null|\[object Object\]/.test(JSON.stringify({ ...ex, rows: ex.rows?.map((r) => ({ ...r })) }).replace(/"fallback":null/g, ''))) fail(where, 'valeur invalide');
+      for (const v of ex.viz) if (!renderViz(v)) fail(where, 'visuel vide');
+      const rows = ex.kind === 'table' ? ex.rows : [ex];
+      for (const r of rows) {
+        for (const a of r.accepted) if (!check({ ...r, kind: 'input' }, a).ok) fail(where, `« ${a} » refusé`);
+        for (const t of r.traps) { if (!t.msg) fail(where, `piège sans message ${t.f}`); if (check({ ...r, kind: 'input' }, t.f).ok) fail(where, `piège « ${t.f} » accepté`); }
+      }
+      if (ex.kind === 'table') {
+        ok(check(ex, ex.rows.map((r) => r.answer)).ok, where, 'tableau juste refusé');
+        ok(!check(ex, ex.rows.map((r, k) => (k ? r.answer : ''))).valid, where, 'case vide acceptée');
+        const wrong = ex.rows.map((r, k) => (k === 1 ? ex.rows[0].answer : r.answer));
+        ok(ex.rows[0].answer === ex.rows[1].answer || check(ex, wrong).cells[1] === false, where, 'case fausse non signalée');
+      } else {
+        ok(check(ex, `${ex.okWords[0] || ''}${ex.okWords[0]?.endsWith("'") ? '' : ' '}${ex.answer}`).ok, where, 'pronom recopié refusé');
+      }
+    }
+  }
+  console.log(`  conjugaison brute : ${nb} exercices possibles`);
+  // Réglage : textes / brut / les deux
+  const r = createRng(9);
+  setConjMode('textes'); ok(Array.from({ length: 200 }, () => makeExercise('16', 2, r)).every((e) => !e.brut), 'réglage', 'textes seulement');
+  setConjMode('brut'); ok(Array.from({ length: 200 }, () => makeExercise('16', 2, r)).every((e) => e.brut), 'réglage', 'brut seulement');
+  setConjMode('mix'); const share = Array.from({ length: 3000 }, () => makeExercise('09', 1, r)).filter((e) => e.brut).length / 3000;
+  ok(share > 0.28 && share < 0.39, 'réglage', `les deux : ${share}`);
+  ok(Array.from({ length: 100 }, () => makeExercise('03', 1, r)).every((e) => !e.brut), 'réglage', 'pas de brut hors conjugaison');
+  const g = buildGroups({ ids: ['14'], count: 30, levels: [1, 2, 3], side: true, rng: createRng(3) });
+  ok(g.every((x) => new Set(x.cards.map((c) => !!c.brut)).size === 1), 'TNI', 'un même écran ne mélange pas brut et phrases');
+}
+
+// ───── 9. Support : longueur des phrases et extraits ─────
+{
+  const r = createRng(21);
+  setConjMode('textes');
+  for (const sp of ['courte', 'moyenne', 'longue']) {
+    setSupport(sp); const want = { courte: 0, moyenne: 1, longue: 2 }[sp];
+    let n = 0, inBand = 0;
+    for (const id of Object.keys(GENS)) for (const l of [1, 2, 3]) for (let i = 0; i < 8; i++) {
+      const ex = makeExercise(id, l, r); n++;
+      if (!ex.sid || !nWords(ex.sid)) { inBand++; continue; }
+      if (bandOf(nWords(ex.sid)) === want) inBand++;
+      else ok(ex.offSupport, `support ${sp} ${ex.key}`, 'phrase hors longueur non signalée');
+    }
+    ok(inBand / n > (sp === 'longue' ? 0.6 : 0.9), `support ${sp}`, `seulement ${Math.round((inBand / n) * 100)} % dans la bonne longueur`);
+  }
+  setSupport('extrait'); let merged = 0;
+  for (const id of Object.keys(GENS)) for (const l of [1, 2, 3]) for (let i = 0; i < 12; i++) {
+    const ex = makeExercise(id, l, r); total++;
+    const where = `[extrait ${ex.key}]`;
+    if (ex.extract === 'merged') {
+      merged++;
+      const P = ex.pick;
+      ok(check(ex, P.correct).ok, where, 'extrait juste refusé');
+      ok(P.correct.length >= 1 && P.correct.length <= 12 && P.correct.every((k) => P.toks[k]?.word), where, 'cibles invalides');
+      ok(new RegExp(`il y en a ${P.correct.length}\\)`).test(ex.instr), where, 'consigne : mauvais nombre');
+      ok(!check(ex, P.correct.slice(1)).ok || P.correct.length === 1, where, 'oubli accepté');
+    }
+  }
+  ok(merged > 30, 'extrait', `seulement ${merged} extraits « clique sur tous les… »`);
+  setSupport('toutes'); setConjMode('mix');
+  console.log(`  support : ${merged} extraits multi-phrases tirés`);
 }
 
 console.log(`\n${failures ? '✗' : '✓'} ${total} contrôles, ${failures} échec(s). ${all.length} exercices possibles à partir de ${TEXTS.reduce((a, t) => a + t.phrases.length, 0)} phrases annotées.`);

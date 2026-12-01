@@ -448,3 +448,123 @@ span.elid + span.glue, .fans .tok.glue { margin-left: 0; }
 .sources > summary:hover { text-decoration: underline; }
 .sources > summary:focus-visible { outline: 3px solid var(--subject); outline-offset: 2px; }
 .sources .textlist { margin-top: .6em; }
+
+/* ───── TNI : hiérarchie et ajustement à l'écran ─────
+   Phrase support grande, réponses plus discrètes, contenu centré verticalement.
+   classroom.js ajuste --z (facteur de taille du texte) pour que tout tienne
+   exactement dans l'écran disponible, quelle que soit sa taille. */
+.flash { height: 100dvh; min-height: 0; overflow: hidden; }
+.fmain { --z: 1; min-height: 0; overflow: auto; justify-content: safe center; padding: 1.5vh 2.5vw; gap: 1.6vh; width: 100%; box-sizing: border-box; }
+.fmain > .finstr { font-size: calc(var(--z) * clamp(1.2rem, 2.3vw, 2.8rem)); line-height: 1.25; max-width: 100%; }
+.fcards { gap: 1.4vw; }
+.fcard { gap: calc(var(--z) * 1.2vh); }
+.fcard:not(.multi) { max-width: 100%; }
+.flash .phrase { font-size: 1em; line-height: 1.5; margin: .1em 0; font-weight: inherit; }
+.flash .phrase .from { font-size: .62em; }
+.fq { font-size: calc(var(--z) * clamp(3rem, 9vw, 10rem)); }
+.fq.smaller { font-size: calc(var(--z) * clamp(2.4rem, 6vw, 7rem)); }
+.fq.qtext, .fq.qtext.smaller { font-size: calc(var(--z) * clamp(1.9rem, 4.2vw, 6rem)); line-height: 1.3; max-width: 100%; }
+.fmain:has(.fwhy) .fq.qtext { font-size: calc(var(--z) * clamp(1.6rem, 3.4vw, 4.4rem)); }
+.fchoices .lt { flex-shrink: 0; }
+.fchoices span { border-width: 3px; border-radius: 18px; }
+.fcard:not(.multi) .fchoices { gap: 1.2vh 1.4vw; max-width: 100%; }
+.fcard:not(.multi) .fchoices span { font-size: calc(var(--z) * clamp(1rem, 1.8vw, 2.4rem)); }
+.fcard:not(.multi) .fchoices.stack { max-width: min(100%, 64em); }
+.fcard:not(.multi) .fchoices.stack span { font-size: calc(var(--z) * clamp(.95rem, 1.6vw, 2.1rem)); }
+.fcard:not(.multi) .fchoices:has(+ .fans) span, .fmain:has(.fwhy) .fchoices span { font-size: calc(var(--z) * clamp(.95rem, 1.5vw, 2rem)); }
+.fans { box-sizing: border-box; max-width: 100%; }
+.fans .lab { font-size: calc(var(--z) * clamp(1rem, 1.6vw, 1.8rem)); }
+.fans .val { font-size: calc(var(--z) * clamp(2.6rem, 7vw, 8rem)); }
+.fans .val.smaller { font-size: calc(var(--z) * clamp(1.6rem, 3.4vw, 4.4rem)); }
+.fans .val.phrase-ans { font-size: calc(var(--z) * clamp(1.7rem, 3.8vw, 5.2rem)); line-height: 1.45; }
+.fcard:not(.multi) .fans:has(.fwhy) .val { font-size: calc(var(--z) * clamp(1.5rem, 3vw, 3.6rem)); }
+.fwhy { font-size: calc(var(--z) * clamp(1rem, 1.9vw, 2.2rem)); }
+.fctx { font-size: calc(var(--z) * clamp(1rem, 1.7vw, 2rem)); max-width: 100%; }
+.fsrc { font-size: calc(var(--z) * clamp(.85rem, 1.1vw, 1.3rem)); }
+.fmethod { font-size: calc(var(--z) * clamp(1rem, 1.6vw, 1.8rem)); }
+.fmain.compact .fq, .fmain.compact .fq.qtext { font-size: calc(var(--z) * clamp(1.6rem, 3.4vw, 4rem)); }
+.fmain.compact .fans .val { font-size: calc(var(--z) * clamp(1.6rem, 3.4vw, 4rem)); }
+/* Plusieurs niveaux côte à côte : tailles relatives à la largeur de la carte (cqi) */
+.fmain.multi { padding: 1.2vh 1.6vw; }
+.fmain.multi > .finstr { font-size: calc(var(--z) * clamp(1.1rem, 2vw, 2.6rem)); }
+.fcard.multi { padding: 1.6vh 1.4vw; }
+.fcard.multi .lvl { font-size: calc(var(--z) * clamp(.9rem, 3.6cqi, 1.6rem)); }
+.fcard.multi .finstr { font-size: calc(var(--z) * clamp(.95rem, 4.2cqi, 2rem)); line-height: 1.25; }
+.fcard.multi .fq { font-size: calc(var(--z) * clamp(1.6rem, 12cqi, 7rem)); }
+.fcard.multi .fq.smaller { font-size: calc(var(--z) * clamp(1.4rem, 8cqi, 4.4rem)); }
+.fcard.multi .fq.qtext { font-size: calc(var(--z) * clamp(1.1rem, 6.6cqi, 3.6rem)); }
+.fcard.multi .fchoices span { font-size: calc(var(--z) * clamp(.95rem, 5cqi, 2.4rem)); }
+.fcard.multi .fchoices.stack span { font-size: calc(var(--z) * clamp(.85rem, 4cqi, 1.9rem)); }
+.fcard.multi .fans .val { font-size: calc(var(--z) * clamp(1.5rem, 11cqi, 5.5rem)); }
+.fcard.multi .fans .val.smaller { font-size: calc(var(--z) * clamp(1.1rem, 6.5cqi, 3.2rem)); }
+.fcard.multi .fans .val.phrase-ans { font-size: calc(var(--z) * clamp(1.05rem, 6cqi, 3rem)); }
+.fcard.multi .fwhy { font-size: calc(var(--z) * clamp(.9rem, 4cqi, 1.6rem)); }
+.fcard.multi .fctx { font-size: calc(var(--z) * clamp(.85rem, 3.6cqi, 1.6rem)); }
+.fcard.multi .fmethod, .fcard.multi .fmethod .sol, .fcard.multi .fmethod .sol li { font-size: calc(var(--z) * clamp(.8rem, 3.4cqi, 1.5rem)); }
+.fmain.multi.compact .fq, .fmain.multi.compact .fq.qtext { font-size: calc(var(--z) * clamp(1.1rem, 6cqi, 3rem)); }
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .fcard.multi .fq.qtext { font-size: calc(var(--z) * clamp(1.1rem, 4.6cqi, 3rem)); }
+  .fcard.multi .fchoices span { font-size: calc(var(--z) * clamp(.95rem, 3.4cqi, 2rem)); }
+  .fcard.multi .fchoices.stack span { font-size: calc(var(--z) * clamp(.85rem, 3cqi, 1.7rem)); }
+}
+.fcard:not(.multi) .fchoices span { font-size: calc(var(--z) * clamp(.95rem, 1.5vw, 2rem)); }
+.fcard:not(.multi) .fchoices.stack span { font-size: calc(var(--z) * clamp(.9rem, 1.4vw, 1.9rem)); }
+
+/* ───── Conjugaison brute ───── */
+.cjf .pro { color: var(--subject-ink); }
+.cjf .inf { font-size: .7em; color: var(--ink-2); font-weight: 400; }
+.cjgrid { border-collapse: separate; border-spacing: 0 .25em; margin: .2em auto; text-align: left; }
+.cjgrid caption { font-family: var(--f-title); font-size: 1.15em; padding-bottom: .3em; color: var(--subject-ink); }
+.cjgrid th { font-weight: 700; padding: .1em .8em .1em 0; white-space: nowrap; color: var(--subject-ink); }
+.cjgrid td { padding: .1em 0; }
+.cjgrid .trou { display: inline-block; min-width: 6em; }
+.cjgrid.in input { font: inherit; font-size: 1.2rem; padding: .35em .6em; border: 2px solid var(--line); border-radius: 10px; width: min(17em, 60vw); }
+.cjgrid.in input:focus { border-color: var(--subject); outline: 3px solid var(--soft); }
+.cjgrid.in td.good input { border-color: #2e7d32; background: #eef7ee; }
+.cjgrid.in td.bad input { border-color: var(--pink-ink); background: #fdf0f3; }
+.cjgrid .fix { display: block; color: #2e7d32; font-weight: 700; padding: .15em .2em 0; }
+.cjgrid .fix:empty { display: none; }
+.ex-form.tab { flex-direction: column; align-items: center; }
+/* TNI */
+.fq.cjq { font-size: calc(var(--z) * clamp(1.4rem, 3vw, 3.8rem)); font-weight: 400; display: block; }
+.fq.cjq .trou { min-width: 7em; }
+.fans.tab .val, .fcard:not(.multi) .fans.tab .val.smaller { font-size: calc(var(--z) * clamp(1.3rem, 2.7vw, 3.4rem)); font-weight: 400; display: block; }
+.fans.tab .cjgrid caption, .fans.tab .cjgrid th { color: #fff; }
+.fcard.multi .fq.cjq { font-size: calc(var(--z) * clamp(.95rem, 5.4cqi, 2.6rem)); }
+.fcard.multi .fans.tab .val.smaller { font-size: calc(var(--z) * clamp(.9rem, 5cqi, 2.4rem)); }
+.cjf .nw { white-space: nowrap; }
+.fq .cjf { display: inline; }
+
+/* ───── Écran d'exercice (Apprendre, Réviser, S'entraîner) : pleine largeur, centré, texte qui suit l'écran ─────
+   Les tailles suivent la largeur ET la hauteur de l'écran (min(vw, vh)) pour rester lisibles sans défiler. */
+main:has(#exo) { max-width: none; width: 100%; box-sizing: border-box; padding: 2vh clamp(16px, 4vw, 80px) 3vh; min-height: calc(100dvh - var(--hh, 72px)); display: flex; flex-direction: column; }
+main:has(#exo) > .prog, main:has(#exo) > .dots, main:has(#exo) > .lhead, main:has(#exo) > h1 { width: 100%; max-width: 1500px; margin-left: auto; margin-right: auto; }
+#exo { flex: 1; display: flex; flex-direction: column; justify-content: safe center; width: 100%; }
+#exo .ex { width: 100%; max-width: 1500px; margin: 0 auto; }
+#exo .ex-instr { font-size: clamp(1.15rem, min(2.4vw, 3vh), 2.1rem); line-height: 1.35; margin-bottom: .6em; }
+#exo .ex-q { font-size: clamp(2rem, min(6vw, 8vh), 5.5rem); }
+#exo .ex-q.phrase, #exo .ex-q.toks { font-size: clamp(1.35rem, min(3.6vw, 4.6vh), 3.2rem); line-height: 1.75; }
+#exo .ex-q .phrase { font-size: 1em; }
+#exo .choice { font-size: clamp(1.15rem, min(2.2vw, 2.8vh), 2rem); min-height: clamp(56px, 7vh, 96px); }
+#exo .choice .lt { font-size: .75em; }
+#exo .choices { grid-template-columns: repeat(auto-fit, minmax(clamp(150px, 14vw, 280px), 1fr)); gap: clamp(10px, 1.2vw, 20px); }
+#exo .choices.stack { max-width: min(100%, 1100px); }
+#exo .ex-input { font-size: clamp(1.6rem, min(3.2vw, 4vh), 2.8rem); width: min(clamp(15rem, 24vw, 26rem), 100%); }
+#exo .ex-input.word { width: min(clamp(17rem, 30vw, 32rem), 100%); }
+#exo .btn.big { font-size: clamp(1.05rem, min(1.8vw, 2.3vh), 1.5rem); }
+#exo .fb, #exo .sol li, #exo .vnote { font-size: clamp(1.05rem, min(1.8vw, 2.2vh), 1.5rem); }
+#exo .fb strong.v { font-size: 1.05em; }
+#exo .cjgrid.in { font-size: clamp(1.1rem, min(2.2vw, 2.8vh), 2rem); }
+#exo .cjgrid.in input { font-size: 1em; width: min(14em, 55vw); }
+#exo .cjgrid.in td, #exo .cjgrid.in th { padding-top: .15em; padding-bottom: .15em; }
+#exo .timer { max-width: 100%; }
+@media (max-width: 520px) {
+  main:has(#exo) { padding: 12px 14px 40px; min-height: 0; }
+  #exo { justify-content: flex-start; }
+}
+#exo .ex-input::placeholder { font-size: .62em; font-weight: 400; }
+#exo .ex-q.concept { font-size: clamp(1.5rem, min(3.4vw, 5vh), 3.4rem); line-height: 1.35; }
+#exo .choices.stack { grid-template-columns: minmax(0, 1fr); }
+#exo .ctx { font-size: clamp(1.05rem, min(1.9vw, 2.6vh), 1.9rem); line-height: 1.6; }
+.offs { margin: .3em 0 0; font-style: italic; }
+.fctx-lab { font-weight: 700; color: var(--subject-ink); }

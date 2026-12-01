@@ -168,3 +168,16 @@ $('#redo-wrong')?.addEventListener('click', () => runTraining(ids, cfg, wrong.ma
 // en bas du fichier
 const regen = (ex, cfg) => (ex.concept ? buildConcept(ex.notion, Number(ex.key.split('|')[2])) : cfg.abacus ? abacusify(makeExercise(ex.notion, ex.level)) : makeExercise(ex.notion, ex.level));
 ```
+
+## Conjugaison brute (livret de conjugaison de la classe)
+Dans les notions 01, 02, 09, 14, 16 et 19, des exercices sans phrase, avec les verbes du livret (échelle Dubois-Buyse), aux temps de la notion uniquement :
+- **flash** : pronom au hasard + verbe au hasard + temps → une forme ;
+- **verbe complet** : tableau des 6 personnes (3 à l'impératif), chaque case corrigée.
+Niveaux : 1 = verbes du 1er groupe du livret ; 2 = être, avoir, aller, faire, dire, pouvoir, voir, vouloir, venir, devoir, prendre ; 3 = tous les verbes du livret. Passé simple à toutes les personnes ; *falloir* seulement avec « il ».
+Réglage « Les deux / Phrases des textes / Conjugaison brute » dans S'entraîner et En classe (paramètre de lien `v=mix|textes|brut`). « Les deux » ≈ 1 exercice sur 3. Liste des verbes et niveaux : `public/js/gen/brut.js`.
+
+## Support des exercices (longueur des phrases / extrait)
+Réglage « Support » dans S'entraîner et En classe (remplace l'ancienne option « Avec le texte ») :
+- **Toutes les phrases** (par défaut) ; **courtes** (8 mots au plus) ; **moyennes** (9 à 14 mots) ; **longues** (15 mots et plus) ;
+- **Extrait (2 à 4 phrases)** : pour « clique sur tous les déterminants / verbes conjugués / verbes à l'impératif… » (notions 01, 02, 03, 06, et 04, 15, 20 quand les phrases voisines sont entièrement annotées), l'élève cherche dans plusieurs phrases qui se suivent (12 mots à trouver au plus) ; pour les autres exercices, la phrase est replacée dans un extrait de 4 phrases.
+Si une notion n'a pas assez de phrases de la longueur demandée, l'app prend la plus proche et l'indique sous l'exercice. Le niveau (1, 2, 3) reste indépendant de la longueur. Lien de séance : paramètre `p=toutes|courte|moyenne|longue|extrait` (l'ancien `x=1` donne « extrait »). La conjugaison brute n'est pas concernée.

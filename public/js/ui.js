@@ -62,3 +62,18 @@ export const notionLabel = (id) => `${byId[id].n} · ${byId[id].short}`;
 
 /** Lettres A, B, C… pour les QCM affichés au tableau. */
 export const letter = (i) => String.fromCharCode(65 + i);
+
+/** Réglage « conjugaison brute » (notions 01, 02, 09, 14, 16, 19). */
+export const CONJ_FIELD = (chip, cur) => `<div class="field"><span class="lab">Exercices de conjugaison <small>(notions 1, 2, 9, 14, 16 et 19)</small></span><div class="chips">${chip('conj', 'mix', 'Les deux', cur)}${chip('conj', 'textes', 'Phrases des textes', cur)}${chip('conj', 'brut', 'Conjugaison brute', cur)}</div><p class="vnote">Conjugaison brute : un pronom, un verbe de mon livret, un temps (ou le verbe complet), sans phrase. « Les deux » : environ un exercice sur trois.</p></div>`;
+
+/** Réglage « Support » : longueur des phrases ou extrait de plusieurs phrases. */
+export const SUPPORT_FIELD = (chip, cur) => `<div class="field"><span class="lab">Support des exercices</span><div class="chips">${chip('support', 'toutes', 'Toutes les phrases', cur)}${chip('support', 'courte', 'Phrases courtes <small>(8 mots max.)</small>', cur)}${chip('support', 'moyenne', 'Phrases moyennes <small>(9 à 14 mots)</small>', cur)}${chip('support', 'longue', 'Phrases longues <small>(15 mots et +)</small>', cur)}${chip('support', 'extrait', 'Extrait <small>(2 à 4 phrases)</small>', cur)}</div><p class="vnote" id="supnote" aria-live="polite"></p><p class="vnote">Extrait : pour « clique sur tous les… », on cherche dans plusieurs phrases qui se suivent ; sinon, la phrase de l'exercice est replacée dans son extrait. Ne concerne pas la conjugaison brute.</p></div>`;
+
+const BAND_NAME = { courte: ['courtes', 0], moyenne: ['moyennes', 1], longue: ['longues', 2] };
+/** Signale les notions qui ont peu de phrases de la longueur choisie (bands = fonction id → [courtes, moyennes, longues]). */
+export function supportNoteText(ids, sup, bands) {
+  if (!BAND_NAME[sup] || !ids.length) return '';
+  const [nm, b] = BAND_NAME[sup];
+  const few = ids.map((id) => [id, bands(id)]).filter(([, c]) => c.some(Boolean) && c[b] < 8);
+  return few.length ? `⚠ Peu de phrases ${nm} pour : ${few.map(([id, c]) => `notion ${Number(id)} (${c[b]})`).join(', ')}. L'app complétera avec les phrases de la longueur la plus proche.` : '';
+}

@@ -64,10 +64,14 @@ export function sourceHtml(t, s = null) {
 }
 
 /** Phrases voisines dans le même texte (option « Avec le texte »). */
-export function context(sentId) {
+export function context(sentId, size = 2) {
   const x = byId[sentId];
   if (!x || x.t.kind === 'manuel') return null;
   const ph = x.t.phrases;
+  if (size > 2) { // extrait de « size » phrases autour de la phrase de l'exercice
+    const a = Math.max(0, Math.min(x.k - Math.ceil((size - 1) / 2), ph.length - size));
+    return { title: x.t.titre, prev: ph.slice(a, x.k).map((p) => p.text).join(' '), next: ph.slice(x.k + 1, a + size).map((p) => p.text).join(' ') };
+  }
   return { title: x.t.titre, prev: ph[x.k - 1]?.text || '', next: ph[x.k + 1]?.text || '' };
 }
 

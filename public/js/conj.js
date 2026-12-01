@@ -291,6 +291,12 @@ export function imperatif(inf, pers) {
  *  opts : { fem, aux } — fem pour l'accord du participe avec être ; aux pour imposer l'auxiliaire. */
 export function conjugate(inf, tense, pers, opts = {}) {
   const v = bare(inf);
+  // « falloir » est impersonnel : seulement « il ».
+  if (v === 'falloir') {
+    if (pers !== '3s') return { form: null, accepted: [] };
+    const F = { pr: 'faut', imp: 'fallait', ps: 'fallut', fut: 'faudra', pc: 'a fallu', pqp: 'avait fallu' }[tense];
+    return F ? { form: F, accepted: [F], ...(/ /.test(F) ? { aux: 'avoir', af: F.split(' ')[0], pp: 'fallu' } : {}) } : { form: null, accepted: [] };
+  }
   if (tense === 'pr') { const a = presentAccepted(v, pers); return { form: a[0] ?? null, accepted: a }; }
   if (tense === 'imp') { const f = imparfait(v, pers); return { form: f, accepted: f ? [f] : [] }; }
   if (tense === 'fut') { const a = futurAccepted(v, pers); return { form: a[0], accepted: a }; }
