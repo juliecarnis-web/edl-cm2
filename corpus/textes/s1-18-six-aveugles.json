@@ -27,7 +27,7 @@
       "validé": false
     },
     {
-      "phrase": "[Les/DA six/DNU aveugles]S se rendirent{se rendre|3p|ps} auprès de l'/DA éléphant et [chacun d'eux]S s'en approcha{s'approcher|3s|ps} pour le/PRP sentir et le/PRP toucher.",
+      "phrase": "[Les/DA six/DNU aveugles]S se rendirent{se rendre|3p|ps} [auprès de l'/DA éléphant]CCL et [chacun d'eux]S s'en approcha{s'approcher|3s|ps} [pour le/PRP sentir et le/PRP toucher]CC.",
       "validé": false
     },
     {
@@ -35,15 +35,16 @@
       "validé": false
     },
     {
-      "phrase": "[Le/DA troisième]S se dirigea{se diriger|3s|ps} vers l'/DA animal, et prit{prendre|3s|ps} entre ses/DPO mains la/DA trompe ondulante :",
-      "validé": false
+      "phrase": "[Le/DA troisième]S se dirigea{se diriger|3s|ps} [vers l'/DA animal]CCL, et prit{prendre|3s|ps} [entre ses/DPO mains]CCL [la/DA trompe [ondulante]EPI]COD :",
+      "validé": false,
+      "fonctions": true
     },
     {
       "phrase": "— Pour moi, [l'/DA éléphant]S est{être|3s} comme un/DI serpent.",
       "validé": false
     },
     {
-      "phrase": "[Le/DA cinquième]S tendit{tendre|3s|ps} une/DI main impatiente et palpa{palper|3s|ps} le/DA genou.",
+      "phrase": "[Le/DA cinquième]S tendit{tendre|3s|ps} une/DI main [impatiente]EPI et palpa{palper|3s|ps} le/DA genou.",
       "validé": false
     },
     {

@@ -99,8 +99,12 @@
       "validé": false
     },
     {
-      "phrase": "[La/DA petite fille]Sf devint{devenir|3s|ps} damoiselle.",
-      "validé": false
+      "phrase": "[La/DA petite/ADJ fille/N]Sf devint{devenir|3s|ps} damoiselle/N.",
+      "validé": false,
+      "vers": {
+        "type": "genre",
+        "phrase": "Le petit garçon devint damoiseau."
+      }
     },
     {
       "phrase": "– Belle princesse, descendons{descendre|1p|imper} ensemble au/DA jardin regarder le/DA soleil se coucher.",

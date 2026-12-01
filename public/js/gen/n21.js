@@ -4,8 +4,8 @@ export const id = '21';
 const ALL = ['S', 'COD', 'COI', 'ATT', 'CCL', 'CCT', 'CCM', 'CDN'];
 const N = makeFnNotion(id, {
   collect(x, B) {
-    if (x.t.kind !== 'manuel') return;
-    const G = groupsOf(x.s).filter((g) => ALL.includes(g[2]));
+    if (x.t.kind !== 'manuel' && !x.s.fn) return; // cahier, ou phrase de texte dont toutes les fonctions sont annotées
+    const G = groupsOf(x.s).filter((g) => ALL.includes(g[2]) && !(g[2] === 'S' && g[0] === g[1] && /^qui$/i.test(x.s.toks[g[0]][0])));
     if (!G.some((g) => g[2] !== 'S')) return;
     for (const g of G) {
       const lvl = ['S', 'COD'].includes(g[2]) ? 1 : ['CCL', 'CCT', 'CCM', 'ATT'].includes(g[2]) ? 2 : 3;

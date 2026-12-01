@@ -15,7 +15,7 @@
       "validé": false
     },
     {
-      "phrase": "[Il]S arriva{arriver|3s|ps} dans un/DI grand marais où vivaient{vivre|3p|imp|@2} [des/DI canards sauvages]S.",
+      "phrase": "[Il]S arriva{arriver|3s|ps} dans un/DI [grand]EPI marais où vivaient{vivre|3p|imp|@2} [des/DI canards [sauvages]EPI]S.",
       "validé": false
     },
     {
@@ -27,7 +27,7 @@
       "validé": false
     },
     {
-      "phrase": "[Une/DI vieille femme]Sf y vivait{vivre|3s|imp} avec son/DPO chat et sa/DPO poule.",
+      "phrase": "[Une/DI [vieille]EPI femme]Sf y vivait{vivre|3s|imp} avec son/DPO chat et sa/DPO poule.",
       "validé": false
     },
     {
@@ -43,7 +43,7 @@
       "validé": false
     },
     {
-      "phrase": "[Les/DA feuilles de la/DA forêt]Sf devinrent{devenir|3p|ps} jaunes et brunes, [le/DA vent]S les/PRP soulevait{soulever|3s|imp} et leur/PRP faisait{faire|3s|imp} danser des/DI rondes.",
+      "phrase": "[Les/DA feuilles [de la/DA forêt]CDN]Sf devinrent{devenir|3p|ps} [jaunes et brunes]ATT, [le/DA vent]S les/PRP soulevait{soulever|3s|imp} et leur/PRP faisait{faire|3s|imp} danser des/DI rondes.",
       "validé": false
     },
     {
@@ -55,23 +55,28 @@
       "validé": false
     },
     {
-      "phrase": "[Le/DA pauvre caneton]S souffrait{souffrir|3s|imp} lui aussi de ces/DDE températures glaciales.",
+      "phrase": "[Le/DA [pauvre]EPI caneton]S souffrait{souffrir|3s|imp} lui aussi de ces/DDE températures [glaciales]EPI.",
       "validé": false
     },
     {
-      "phrase": "[Ils]S firent{faire|3p|ps} un/DI vacarme épouvantable, déployèrent{déployer|3p|ps} leurs/DPO larges ailes et s'envolèrent{s'envoler|3p|ps} des/DA froids marécages vers des/DI contrées plus chaudes.",
-      "validé": false
+      "phrase": "[Ils]S firent{faire|3p|ps} [un/DI vacarme [épouvantable]EPI]COD, déployèrent{déployer|3p|ps} [leurs/DPO [larges]EPI ailes]COD et s'envolèrent{s'envoler|3p|ps} [des/DA [froids]EPI marécages]CCL [vers des/DI contrées [plus chaudes]EPI]CCL.",
+      "validé": false,
+      "fonctions": true
     },
     {
       "phrase": "[Ils]S s'élevèrent{s'élever|3p|ps} très/ADV haut, très/ADV haut.",
       "validé": false
     },
     {
-      "phrase": "[Le/DA vilain petit canard]S sentit{sentir|3s|ps} son/DPO cœur battre.",
-      "validé": false
+      "phrase": "[Le/DA vilain/ADJ petit/ADJ canard/N]S sentit{sentir|3s|ps} son/DPO cœur/N battre/INF.",
+      "validé": false,
+      "vers": {
+        "type": "genre",
+        "phrase": "La vilaine petite cane sentit son cœur battre."
+      }
     },
     {
-      "phrase": "[Il]S ne pouvait{pouvoir|3s|imp} quitter des/DA? yeux les/DA jolis oiseaux.",
+      "phrase": "[Il]S ne pouvait{pouvoir|3s|imp} quitter des/DA? yeux les/DA [jolis]EPI oiseaux.",
       "validé": false
     },
     {

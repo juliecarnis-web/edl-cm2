@@ -6,8 +6,10 @@ const LBL = { CCL: 'CC de lieu (où ?)', CCT: 'CC de temps (quand ?)', CCM: 'CC 
 const N = makeFnNotion(id, {
   collect(x, B) {
     const G = groupsOf(x.s), ccs = G.filter((g) => CC.includes(g[2]));
-    for (const g of ccs) { B.push(1, 'type', { x, g, kind: 'type' }); B.push(ccs.length > 1 ? 3 : 2, 'pick', { x, g, kind: 'pick' }); }
-    if (ccs.length === 1) { B.push(3, 'supp', { x, g: ccs[0], kind: 'supp' }); const s = G.find((g) => g[2] === 'S'); if (s) B.push(2, 'gs', { x, g: s, kind: 'gs' }); }
+    // « Clique sur le CC de lieu » : seulement s'il n'y a qu'un CC de ce type dans la phrase.
+    for (const g of ccs) { B.push(1, 'type', { x, g, kind: 'type' }); if (ccs.filter((h) => h[2] === g[2]).length === 1) B.push(ccs.length > 1 ? 3 : 2, 'pick', { x, g, kind: 'pick' }); }
+    const subj = G.filter((g) => g[2] === 'S');
+    if (ccs.length === 1) { B.push(3, 'supp', { x, g: ccs[0], kind: 'supp' }); if (subj.length === 1) B.push(2, 'gs', { x, g: subj[0], kind: 'gs' }); }
   },
   W: { 1: { type: 1 }, 2: { pick: 3, gs: 1, type: 1 }, 3: { pick: 2, supp: 2 } },
   make(it, level, rng) {

@@ -103,11 +103,11 @@
       "validé": false
     },
     {
-      "phrase": "À la/DA fin, [les/DA muscles de ses/DPO bras]S brûlaient{brûler|3p|imp} et [ses/DPO jambes]Sf ne le/PRP tenaient{tenir|3p|imp} plus.",
+      "phrase": "[À la/DA fin]CCT, [les/DA muscles [de ses/DPO bras]CDN]S brûlaient{brûler|3p|imp} et [ses/DPO jambes]Sf ne le/PRP tenaient{tenir|3p|imp} plus.",
       "validé": false
     },
     {
-      "phrase": "Cinq/DNU ans plus tard/ADV exactement/ADV, jour pour jour et à la/DA même heure, [Peio]S arrêta{arrêter|3s|ps} sa/DPO mobylette dans la/DA cour de Ruper Oaza.",
+      "phrase": "[Cinq/DNU ans plus tard/ADV exactement/ADV]CCT, jour pour jour et [à la/DA même heure]CCT, [Peio]S arrêta{arrêter|3s|ps} [sa/DPO mobylette]COD [dans la/DA cour [de Ruper Oaza]CDN]CCL.",
       "validé": false
     },
     {

@@ -11,8 +11,9 @@
   "validé": false,
   "phrases": [
     {
-      "phrase": "[Ses/DPO années de prison]Sf avaient{fortifier|3p|pqp|aux} fortifié/PPA son/DPO endurance, sa/DPO témérité et son/DPO goût de la/DA simplicité.",
-      "validé": false
+      "phrase": "[Ses/DPO années [de prison]CDN]Sf avaient{fortifier|3p|pqp|aux} fortifié/PPA [son/DPO endurance, sa/DPO témérité et son/DPO goût [de la/DA simplicité]CDN]COD.",
+      "validé": false,
+      "fonctions": true
     },
     {
       "phrase": "Au/DA lieu de se cacher, apeurée, au/DA creux de quelque/DIND rocher, [elle]Sf explora{explorer|3s|ps} son/DPO nouveau domaine, ne cessant de s'émerveiller :",
@@ -31,8 +32,12 @@
       "validé": false
     },
     {
-      "phrase": "[La/DA princesse]Sf se mit{se mettre|3s|ps} à rire, si heureuse de n'avoir jamais/ADV trahi ses/DPO convictions.",
-      "validé": false
+      "phrase": "[La/DA princesse/N]Sf se/PRP mit{se mettre|3s|ps} à/PREP rire/INF, si/ADV heureuse/ADJ de/PREP n'/ADV avoir/INF jamais/ADV trahi/PPA ses/DPO convictions/N.",
+      "validé": false,
+      "vers": {
+        "type": "genre",
+        "phrase": "Le prince se mit à rire, si heureux de n'avoir jamais trahi ses convictions."
+      }
     },
     {
       "phrase": "Au/DA début, [les/DA gazelles, les/DA lézards, les/DA lièvres]S l'/PRP observaient{observer|3p|imp} avec méfiance.",
@@ -79,8 +84,9 @@
       "validé": false
     },
     {
-      "phrase": "Dans une/DI pièce de leur/DPO maison, [le/DA couple de sages]S attendait{attendre|3s|imp} le/DA roi, [qui]S s'était{se faire|3s|pqp|aux|rel} fait/PPA annoncer.",
-      "validé": false
+      "phrase": "[Dans une/DI pièce [de leur/DPO maison]CDN]CCL, [le/DA couple [de sages]CDN]S attendait{attendre|3s|imp} [le/DA roi]COD, [qui]S s'était{se faire|3s|pqp|aux|rel} fait/PPA annoncer.",
+      "validé": false,
+      "fonctions": true
     },
     {
       "phrase": "[Le/DA visage de la/DA femme]S lui disait{dire|3s|imp} vaguement/ADV quelque/DIND chose...",

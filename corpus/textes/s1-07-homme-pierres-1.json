@@ -15,7 +15,7 @@
       "validé": false
     },
     {
-      "phrase": "Dès le/DA matin, [des/DI familles entières]Sf s'installaient{s'installer|3p|imp|=installent} sur les/DA gradins de bois, leur/DPO casse-croûte à la/DA main.",
+      "phrase": "[Dès le/DA matin]CCT, [des/DI familles [entières]EPI]Sf s'installaient{s'installer|3p|imp|=installent} [sur les/DA gradins [de bois]CDN]CCL, leur/DPO casse-croûte à la/DA main.",
       "validé": false
     },
     {
@@ -23,24 +23,29 @@
       "validé": false
     },
     {
-      "phrase": "Pour les/PRP faire patienter, [on]S leur/PRP chantait{chanter|3s|imp|=chante}, en chœur et dans la/DA langue du/DA pays, la/DA chanson de Ruper.",
+      "phrase": "[Pour les/PRP faire patienter]CC, [on]S leur/PRP chantait{chanter|3s|imp|=chante}, [en chœur et dans la/DA langue [du/DA pays]CDN]CCM, [la/DA chanson [de Ruper]CDN]COD.",
       "validé": false
     },
     {
       "phrase": "[Il]S arrivait{arriver|3s|imp|=arrive} toujours/ADV en fin d'après-midi, dans une/DI vieille voiture poussiéreuse et cabossée, conduite par l'/DA aîné de ses/DPO trois/DNU fils.",
-      "validé": false
+      "validé": false,
+      "adverbe": {
+        "mot": "toujours",
+        "complète": "arrivait"
+      }
     },
     {
       "phrase": "[Les/DA deux/DNU autres]S se tenaient{se tenir|3p|imp|=tiennent} assis sur les/DA ridelles de la/DA remorque attelée derrière.",
       "validé": false
     },
     {
-      "phrase": "[Elle]Sf était{être|3s|imp|=est} parfaitement/ADV ronde et logée dans une/DI marmite de fonte.",
+      "phrase": "[Elle]Sf était{être|3s|imp|=est} parfaitement/ADV ronde et logée dans une/DI marmite [de fonte]CDN.",
       "validé": false
     },
     {
-      "phrase": "[L'/DA énorme pierre]Sf roulait{rouler|3s|imp|=roule}, tombait{tomber|3s|imp|=tombe} de la/DA remorque et s'enfonçait{s'enfoncer|3s|imp|=enfonce} dans la/DA terre avec un/DI bruit sourd et profond.",
-      "validé": false
+      "phrase": "[L'/DA [énorme]EPI pierre]Sf roulait{rouler|3s|imp|=roule}, tombait{tomber|3s|imp|=tombe} [de la/DA remorque]CCL et s'enfonçait{s'enfoncer|3s|imp|=enfonce} [dans la/DA terre]CCL [avec un/DI bruit [sourd]EPI et [profond]EPI]CCM.",
+      "validé": false,
+      "fonctions": true
     },
     {
       "phrase": "[Ruper Oaza]S descendait{descendre|3s|imp|=descend} alors de la/DA voiture.",

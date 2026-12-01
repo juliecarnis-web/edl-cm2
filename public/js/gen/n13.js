@@ -5,10 +5,11 @@ const LBL = { EPI: 'adjectif épithète', ATT: 'attribut du sujet' };
 const N = makeFnNotion(id, {
   collect(x, B) {
     const G = groupsOf(x.s);
-    for (const g of G.filter((g) => g[2] === 'EPI')) { B.push(1, 'choix', { x, g, kind: 'choix' }); B.push(2, 'pick', { x, g, kind: 'pick' }); }
+    const epi = G.filter((g) => g[2] === 'EPI');
+    for (const g of epi) { B.push(1, 'choix', { x, g, kind: 'choix' }); if (epi.length === 1) B.push(2, 'pick', { x, g, kind: 'pick' }); }
     const L = x.s.toks;
     const isGN = (g) => /^(un|une|des|le|la|les|l'|mon|ma|son|sa|ce|cet|cette)$/i.test(L[g[0]][0]);
-    for (const g of G.filter((g) => g[2] === 'ATT' && g[1] - g[0] <= 2 && !isGN(g))) { B.push(1, 'choix', { x, g, kind: 'choix' }); B.push(3, 'choix', { x, g, kind: 'choix' }); B.push(2, 'pickatt', { x, g, kind: 'pickatt' }); B.push(2, 'choix', { x, g, kind: 'choix' }); }
+    for (const g of G.filter((g) => g[2] === 'ATT' && g[1] - g[0] <= 2 && !isGN(g))) { B.push(1, 'choix', { x, g, kind: 'choix' }); B.push(3, 'choix', { x, g, kind: 'choix' }); if (G.filter((h) => h[2] === 'ATT').length === 1) B.push(2, 'pickatt', { x, g, kind: 'pickatt' }); B.push(2, 'choix', { x, g, kind: 'choix' }); }
     for (const g of G.filter((g) => g[2] === 'EPI')) B.push(3, 'choix', { x, g, kind: 'choix' });
   },
   W: { 1: { choix: 1 }, 2: { pick: 2, pickatt: 2, choix: 1 }, 3: { choix: 1 } },

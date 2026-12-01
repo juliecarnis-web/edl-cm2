@@ -32,7 +32,11 @@
     },
     {
       "phrase": "[Ils]S regardaient{regarder|3p|imp} partout/ADV autour d'eux et [la/DA mère]Sf les/PRP laissait{laisser|3s|imp} faire, [la/DA verdure]Sf était{être|3s|imp} bonne pour leurs/DPO yeux.",
-      "validé": false
+      "validé": false,
+      "adverbe": {
+        "mot": "partout",
+        "complète": "regardaient"
+      }
     },
     {
       "phrase": "– Comme [le/DA monde]S est{être|3s} grand ! disaient{dire|3p|imp|@2} [les/DA petits]S.",
@@ -55,7 +59,7 @@
       "validé": false
     },
     {
-      "phrase": "[La/DA cane]Sf le/PRP regarda{regarder|3s|ps} : [il]S était{être|3s|imp} grand et laid.",
+      "phrase": "[La/DA cane]Sf le/PRP regarda{regarder|3s|ps} : [il]S était{être|3s|imp} [grand et laid]ATT.",
       "validé": false
     },
     {
@@ -95,8 +99,12 @@
       "validé": false
     },
     {
-      "phrase": "[Le/DA pauvre canard]S ne savait{savoir|3s|imp} où aller.",
-      "validé": false
+      "phrase": "[Le/DA pauvre/ADJ canard/N]S ne/ADV savait{savoir|3s|imp} où/ADV aller/INF.",
+      "validé": false,
+      "vers": {
+        "type": "genre",
+        "phrase": "La pauvre cane ne savait où aller."
+      }
     },
     {
       "phrase": "[Les/DA canards]S le/PRP mordaient{mordre|3p|imp}, [les/DA poulets]S lui donnaient{donner|3p|imp} des/DI coups de pied, et [la/DA servante]Sf [qui]Sf apportait{apporter|3s|imp|rel} à manger à la/DA basse-cour lui refusait{refuser|3s|imp|@3} la/DA nourriture.",

@@ -40,23 +40,36 @@ function verbText(s, L, v) {
   if (/^(s'|se )/.test(v.inf) && L[v.i - 1]) w = L[v.i - 1].w.replace(/'/g, '’') + (L[v.i - 1].w.endsWith("'") ? '' : ' ') + w;
   return w.replace(/'/g, '’');
 }
+/** Le nom complété par un complément du nom qui commence en a : on saute les épithètes placées entre les deux. */
+function nounBefore(s, a) {
+  let j = a - 1;
+  for (let guard = 0; guard < 4; guard++) { const e = (s.marks || []).find(([, d, l]) => l === 'EPI' && d === j); if (!e) break; j = e[0] - 1; }
+  return j;
+}
 /** La question qui permet de trouver la fonction. */
 export function question(s, L, [a, b, lab]) {
   const G = lowerIfDet(T(L, a, b)), v = verbOf(s, a, b), S = subjText(s, L, v), V = verbText(s, L, v);
   const first = L[a].w.toLowerCase();
-  if (lab === 'S') return `Qui est-ce qui ${V} ? → <b>${esc(G)}</b>.`;
-  if (lab === 'COD') return `${esc(cap(S))} ${esc(V)} quoi (ou qui) ? → <b>${esc(G)}</b>. La réponse vient directement après le verbe, sans préposition.`;
-  if (lab === 'COI') { const p = /^(à|au|aux)$/.test(first) ? 'à' : 'de'; return `${esc(cap(S))} ${esc(V)} ${p} qui ? ${p} quoi ? → <b>${esc(G)}</b>. Le complément est relié au verbe par une préposition (${esc(first)}).`; }
+  // Sujet « qui » (relative) : on pose la question avec le verbe seul.
+  const SV = /^qui$/i.test(S) ? `« ${V} »` : `${cap(S)} ${V}`;
+  if (lab === 'S') {
+    // « Qui est-ce qui » se construit avec le verbe à la 3e personne du singulier.
+    let V3 = V;
+    if (v && v.pers !== '3s' && !/^(s'|se )/.test(v.inf)) { const c = conjugate(v.inf, v.tense || 'pr', '3s'); if (c?.form) V3 = c.form.replace(/'/g, '’'); }
+    return `Qui est-ce qui ${V3} ? → <b>${esc(G)}</b>.`;
+  }
+  if (lab === 'COD') return `${esc(SV)} quoi (ou qui) ? → <b>${esc(G)}</b>. La réponse vient directement après le verbe, sans préposition.`;
+  if (lab === 'COI') { const p = /^(à|au|aux)$/.test(first) ? 'à' : 'de'; return `${esc(SV)} ${p} qui ? ${p} quoi ? → <b>${esc(G)}</b>. Le complément est relié au verbe par une préposition (${esc(first)}).`; }
   if (lab === 'ATT') {
     const gn = /^(un|une|des|le|la|les|l'|mon|ma|son|sa|ce|cet|cette)$/i.test(first);
     return gn ? `${q(V)} est un verbe d'état : ${q(G)} dit qui est (ou ce qu'est) le sujet ${q(S)}. ${esc(cap(S))} ${esc(V)} quoi ? → ${q(G)} : c'est une identité du sujet.`
       : `${q(V)} est un verbe d'état : ${q(G)} donne une qualité au sujet ${q(S)}. ${esc(cap(S))} ${esc(V)} comment ? → ${q(G)}.`;
   }
-  if (lab === 'CCL') return `${esc(cap(S))} ${esc(V)}… où ? → <b>${esc(G)}</b>. Je peux le déplacer ou le supprimer.`;
-  if (lab === 'CCT') return `${esc(cap(S))} ${esc(V)}… quand ? → <b>${esc(G)}</b>. Je peux le déplacer ou le supprimer.`;
-  if (lab === 'CCM') return `${esc(cap(S))} ${esc(V)}… comment ? → <b>${esc(G)}</b>. Je peux le déplacer ou le supprimer.`;
+  if (lab === 'CCL') return `${esc(SV)}… où ? → <b>${esc(G)}</b>. Je peux le déplacer ou le supprimer.`;
+  if (lab === 'CCT') return `${esc(SV)}… quand ? → <b>${esc(G)}</b>. Je peux le déplacer ou le supprimer.`;
+  if (lab === 'CCM') return `${esc(SV)}… comment ? → <b>${esc(G)}</b>. Je peux le déplacer ou le supprimer.`;
   if (lab === 'CDN') {
-    const n = L[a - 1]?.w || '';
+    const n = L[nounBefore(s, a)]?.w || '';
     const p = /^(à|au|aux)$/.test(first) ? 'à' : /^(de|d'|du|des)$/.test(first) ? 'de' : first;
     return `${q(n)} ${esc(p)} quoi ? ${esc(p)} qui ? → <b>${esc(G)}</b> complète le nom ${q(n)}. Je ne peux pas dire « très ${esc(G)} ».`;
   }
@@ -181,7 +194,10 @@ function pickSteps(s, L, g, nm) {
 export function pickHead(id, x, g, level) {
   const s = x.s, L = toks(s), [a, b, lab] = g;
   let head, why;
-  if (lab === 'CDN') { head = [a - 1]; why = `Le complément du nom complète le nom placé juste avant : ${q(L[a - 1].w)}.`; }
+  if (lab === 'CDN') {
+    const n = nounBefore(s, a);
+    head = [n]; why = n === a - 1 ? `Le complément du nom complète le nom placé juste avant : ${q(L[n].w)}.` : `Le complément du nom complète le nom ${q(L[n].w)} (l'adjectif placé entre les deux ne compte pas).`;
+  }
   else { const v = verbOf(s, a, b); head = [v.i, ...(v.aux && v.pp !== undefined ? [v.pp] : [])]; why = `Le ${FN[lab].short} complète le verbe ${q(verbText(s, L, v))}.`; }
   return base(id, x, {
     level, kind: 'pick', key: `${id}|head|${s.id}|${a}`,

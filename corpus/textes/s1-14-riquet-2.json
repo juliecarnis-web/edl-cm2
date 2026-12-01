@@ -19,7 +19,7 @@
       "validé": false
     },
     {
-      "phrase": "[Il]S braqua{braquer|3s|ps} sa/DPO grosse loupe sous le/DA nez de Papillonne et examina{examiner|3s|ps} son/DPO visage.",
+      "phrase": "[Il]S braqua{braquer|3s|ps} sa/DPO [grosse]EPI loupe [sous le/DA nez [de Papillonne]CDN]CCL et examina{examiner|3s|ps} son/DPO visage.",
       "validé": false
     },
     {
@@ -63,8 +63,12 @@
       "validé": false
     },
     {
-      "phrase": "[Le/DA comte]S lui contait{conter|3s|imp} fleurette et, avec lui, [la/DA princesse]Sf parlait{parler|3s|imp} de mieux en mieux.",
-      "validé": false
+      "phrase": "[Le/DA comte/N]S lui/PRP contait{conter|3s|imp} fleurette/N et/CCO, avec/PREP lui/PRP, [la/DA princesse/N]Sf parlait{parler|3s|imp} de/PREP? mieux/ADV en/PREP? mieux/ADV.",
+      "validé": false,
+      "vers": {
+        "type": "genre",
+        "phrase": "La comtesse lui contait fleurette et, avec elle, le prince parlait de mieux en mieux."
+      }
     },
     {
       "phrase": "Un/DI soir, [Riquet]S lui proposa{proposer|3s|ps} d'aller regarder le/DA Soleil se coucher.",
@@ -91,7 +95,7 @@
       "validé": false
     },
     {
-      "phrase": "À peine arrivée au/DA palais, [Papillonne]Sf écrivit{écrire|3s|ps} une/DI longue lettre à Riquet.",
+      "phrase": "À peine arrivée au/DA palais, [Papillonne]Sf écrivit{écrire|3s|ps} une/DI [longue]EPI lettre à Riquet.",
       "validé": false
     },
     {

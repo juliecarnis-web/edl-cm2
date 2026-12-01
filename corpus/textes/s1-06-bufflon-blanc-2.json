@@ -11,8 +11,9 @@
   "validé": false,
   "phrases": [
     {
-      "phrase": "Une/DI semaine plus tard/ADV, [on]S entend{entendre|3s} au/DA loin des/DI roulements menaçants, [des/DI nuages de fumée]S noircissent{noircir|3p} le/DA ciel de la/DA vallée.",
-      "validé": false
+      "phrase": "[Une/DI semaine plus tard/ADV]CCT, [on]S entend{entendre|3s} [au/DA loin]CCL [des/DI roulements [menaçants]EPI]COD, [des/DI nuages [de fumée]CDN]S noircissent{noircir|3p} [le/DA ciel [de la/DA vallée]CDN]COD.",
+      "validé": false,
+      "fonctions": true
     },
     {
       "phrase": "[Tous/DIND? les/DA hommes]S vont{aller|3p} devoir quitter leur/DPO famille et partir au/DA combat.",
@@ -35,19 +36,20 @@
       "validé": false
     },
     {
-      "phrase": "[Des/DI buffles égarés]S errent{errer|3p} à travers des/DI champs saccagés, en quête d'un/DI brin d'herbe ou d'un/DI refuge.",
-      "validé": false
+      "phrase": "[Des/DI buffles [égarés]EPI]S errent{errer|3p} [à travers des/DI champs [saccagés]EPI]CCL, [en quête d'un/DI brin [d'herbe]CDN ou d'un/DI refuge]CC.",
+      "validé": false,
+      "fonctions": true
     },
     {
       "phrase": "Quand [la/DA guerre]Sf ne trouve{trouver|3s} plus rien à détruire, [elle]Sf s'essouffle{s'essouffler|3s}, puis s'arrête{s'arrêter|3s}.",
       "validé": false
     },
     {
-      "phrase": "Par une/DI nuit de pleine lune, enfin/ADV, [les/DA derniers roulements de tambours]S s'éloignent{s'éloigner|3p} et se perdent{se perdre|3p} dans le/DA silence étoilé.",
+      "phrase": "[Par une/DI nuit [de [pleine]EPI lune]CDN]CCT, enfin/ADV, [les/DA [derniers]EPI roulements [de tambours]CDN]S s'éloignent{s'éloigner|3p} et se perdent{se perdre|3p} [dans le/DA silence [étoilé]EPI]CCL.",
       "validé": false
     },
     {
-      "phrase": "Le/DA lendemain matin, [un/DI air de printemps]S flotte{flotter|3s} autour de la/DA ferme.",
+      "phrase": "[Le/DA lendemain matin]CCT, [un/DI air [de printemps]CDN]S flotte{flotter|3s} [autour de la/DA ferme]CCL.",
       "validé": false
     },
     {
@@ -59,7 +61,7 @@
       "validé": false
     },
     {
-      "phrase": "[Li]S n'en croit{croire|3s} pas ses/DPO pauvres oreilles sourdes.",
+      "phrase": "[Li]S n'en croit{croire|3s} pas ses/DPO [pauvres]EPI oreilles [sourdes]EPI.",
       "validé": false
     },
     {
@@ -71,12 +73,16 @@
       "validé": false
     },
     {
-      "phrase": "[Il]S cherche{chercher|3s} à genoux dans le/DA jardin la/DA source du/DA parfum, cette/DDE fleur [qui]Sf l'/PRP appelle{appeler|3s|rel} de loin.",
+      "phrase": "[Il]S cherche{chercher|3s} à genoux dans le/DA jardin [la/DA source [du/DA parfum]CDN]COD, cette/DDE fleur [qui]Sf l'/PRP appelle{appeler|3s|rel} de loin.",
       "validé": false
     },
     {
       "phrase": "[Ses/DPO yeux]S s'ouvrent{s'ouvrir|3p} enfin/ADV et [il]S voit{voir|3s} une/DI délicate orchidée bleue [qui]Sf frémit{frémir|3s|rel} au/DA vent.",
-      "validé": false
+      "validé": false,
+      "adverbe": {
+        "mot": "enfin",
+        "complète": "ouvrent"
+      }
     },
     {
       "phrase": "[Il]S embrasse{embrasser|3s} la/DA fleur, lève{lever|3s} la/DA tête et retrouve{retrouver|3s} au/DA loin les/DA monts Nanling, puis la/DA vallée, la/DA ferme et, plus près encore/ADV, au/DA pied du/DA prunier, son/DPO père en extase devant le/DA chant du/DA rossignol.",
@@ -95,7 +101,7 @@
       "validé": false
     },
     {
-      "phrase": "[Les/DA gens de la/DA vallée]S lui ont{offrir|3p|pc|aux} offert/PPA une/DI tasse de thé et ont{chanter|3p|pc|aux} chanté/PPA.",
+      "phrase": "[Les/DA gens [de la/DA vallée]CDN]S lui ont{offrir|3p|pc|aux} offert/PPA [une/DI tasse [de thé]CDN]COD et ont{chanter|3p|pc|aux} chanté/PPA.",
       "validé": false
     },
     {

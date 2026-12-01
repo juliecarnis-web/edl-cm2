@@ -35,8 +35,12 @@
       "validé": false
     },
     {
-      "phrase": "Et puis [il]S se rappelle{se rappeler|3s} une/DI berceuse que lui chantait{chanter|3s|imp|@2} [sa/DPO mère]Sf, lorsqu'[il]S était{être|3s|imp} tout petit.",
-      "validé": false
+      "phrase": "Et/CCO puis/ADV [il]S se/PRP rappelle{se rappeler|3s} une/DI berceuse/N que/PRR lui/PRP chantait{chanter|3s|imp|@2} [sa/DPO mère/N]Sf, lorsqu'/CSU [il]S était{être|3s|imp} tout/ADV petit/ADJ.",
+      "validé": false,
+      "vers": {
+        "type": "genre",
+        "phrase": "Et puis elle se rappelle une berceuse que lui chantait son père, lorsqu'elle était toute petite."
+      }
     },
     {
       "phrase": "« [Je]S dois{devoir|1s} trouver cette/DDE montagne.",
@@ -63,7 +67,7 @@
       "validé": false
     },
     {
-      "phrase": "[La/DA route]Sf devient{devenir|3s} un/DI sentier étroit [qui]S commence{commencer|3s|rel} à grimper.",
+      "phrase": "[La/DA route]Sf devient{devenir|3s} un/DI sentier [étroit]EPI [qui]S commence{commencer|3s|rel} à grimper.",
       "validé": false
     },
     {
@@ -79,24 +83,36 @@
       "validé": false
     },
     {
-      "phrase": "[L'/DA étudiant]S est{être|3s} trempé jusqu'à l'/DA os.",
-      "validé": false
+      "phrase": "[L'/DA étudiant/N]S est{être|3s} trempé/ADJ jusqu'/PREP à/PREP l'/DA os/N.",
+      "validé": false,
+      "vers": {
+        "type": "genre",
+        "phrase": "L'étudiante est trempée jusqu'à l'os."
+      }
     },
     {
       "phrase": "En voyant une/DI ferme isolée, [il]S prend{prendre|3s} son/DPO courage à deux/DNU mains et frappe{frapper|3s} à la/DA porte.",
       "validé": false
     },
     {
-      "phrase": "[Un/DI vieil homme aux/DA yeux tristes]S lui ouvre{ouvrir|3s}.",
-      "validé": false
+      "phrase": "[Un/DI vieil/ADJ homme/N aux/DA yeux/N tristes/ADJ]S lui/PRP ouvre{ouvrir|3s}.",
+      "validé": false,
+      "vers": {
+        "type": "genre",
+        "phrase": "Une vieille femme aux yeux tristes lui ouvre."
+      }
     },
     {
       "phrase": "[Il]S l'/PRP accueille{accueillir|3s}, le/PRP nourrit{nourrir|3s}, l'/PRP invite{inviter|3s} à se réchauffer auprès du/DA foyer, comme si [l'/DA étudiant]S était{être|3s|imp} un/DI visiteur de marque.",
       "validé": false
     },
     {
-      "phrase": "[Le/DA vieillard]S soupire{soupirer|3s}.",
-      "validé": false
+      "phrase": "[Le/DA vieillard/N]S soupire{soupirer|3s}.",
+      "validé": false,
+      "vers": {
+        "type": "genre",
+        "phrase": "La vieille soupire."
+      }
     },
     {
       "phrase": "– Excusez{excuser|2p|imper} la/DA curiosité d'un/DI vieil homme… mais que faites{faire|2p}-[vous]S, un/DI étudiant, dans ce/DDE pays perdu, si loin des/DA écoles ?",
@@ -107,7 +123,7 @@
       "validé": false
     },
     {
-      "phrase": "[Le/DA sentier]S passe{passer|3s} à travers une/DI forêt sombre et épaisse.",
+      "phrase": "[Le/DA sentier]S passe{passer|3s} [à travers une/DI forêt [sombre]EPI et [épaisse]EPI]CCL.",
       "validé": false
     },
     {
@@ -131,8 +147,12 @@
       "validé": false
     },
     {
-      "phrase": "[L'/DA étudiant]S sursaute{sursauter|3s}.",
-      "validé": false
+      "phrase": "[L'/DA étudiant/N]S sursaute{sursauter|3s}.",
+      "validé": false,
+      "vers": {
+        "type": "genre",
+        "phrase": "L'étudiante sursaute."
+      }
     },
     {
       "phrase": "[Il]S regarde{regarder|3s} tout autour de lui mais ne voit{voir|3s} personne.",
@@ -147,11 +167,15 @@
       "validé": false
     },
     {
-      "phrase": "[Le/DA jeune homme]S disparaît{disparaître|3s} dans le/DA brouillard.",
-      "validé": false
+      "phrase": "[Le/DA jeune/ADJ homme/N]S disparaît{disparaître|3s} dans/PREP le/DA brouillard/N.",
+      "validé": false,
+      "vers": {
+        "type": "genre",
+        "phrase": "La jeune femme disparaît dans le brouillard."
+      }
     },
     {
-      "phrase": "[Il]S escalade{escalader|3s} des/DI parois lisses, monte{monter|3s} de plus en plus haut, à travers pierrailles et nuages.",
+      "phrase": "[Il]S escalade{escalader|3s} [des/DI parois [lisses]EPI]COD, monte{monter|3s} de plus en plus haut, [à travers pierrailles et nuages]CCL.",
       "validé": false
     }
   ]

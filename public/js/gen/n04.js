@@ -176,10 +176,11 @@ export function bank() {
     if (x.s.vers?.type !== 'genre') continue;
     const d = diffs(x);
     if (!d) continue;
-    B.push(2, 'phrc', { x, kind: 'phrc' });
+    if (d.D.length >= 2) B.push(2, 'phrc', { x, kind: 'phrc' }); // au moins 3 propositions
     for (const k of d.D) { const tg = tagAt(x.s, d.L, k); B.push(tg === 'N' ? 2 : 3, 'phr', { x, k, kind: 'phr' }); }
-    B.push(1, 'pickN', { x, cls: 'nom', kind: 'pickN' });
-    B.push(1, 'pickA', { x, cls: 'adjectif', kind: 'pickA' });
+    const has = (c) => d.L.some((t, k) => classOf(tagAt(x.s, d.L, k)) === c);
+    if (has('nom')) B.push(1, 'pickN', { x, cls: 'nom', kind: 'pickN' });
+    if (has('adjectif')) B.push(1, 'pickA', { x, cls: 'adjectif', kind: 'pickA' });
   }
   BANK = B;
   return B;

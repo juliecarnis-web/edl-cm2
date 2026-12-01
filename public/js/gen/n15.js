@@ -194,8 +194,11 @@ export function bank() {
     if (s.adv) {
       const tg = tagAt(s, L, s.adv[1]);
       B.push(1, 'place', { x, kind: 'place' });
-      B.push(tg === 'V' ? 2 : 3, 'head', { x, kind: 'head' });
-      B.push(tg === 'V' ? 2 : 3, 'hcls', { x, kind: 'hcls' });
+      // « Quel mot complète l'adverbe ? » : seulement si la classe du mot complété est connue.
+      if (HEADCLS[tg]) {
+        B.push(tg === 'V' ? 2 : 3, 'head', { x, kind: 'head' });
+        B.push(tg === 'V' ? 2 : 3, 'hcls', { x, kind: 'hcls' });
+      }
     }
     if (isFull(s) && L.some((t, k) => tagAt(s, L, k) === 'ADV')) B.push(L.filter((t, k) => tagAt(s, L, k) === 'ADV').length > 1 ? 2 : 1, 'pick', { x, kind: 'pick' });
     if (x.t.kind !== 'manuel' && s.text.length <= 140) L.forEach((t, k) => { if (tagAt(s, L, k) === 'ADV' && /ment$/.test(t.w)) B.push(1, 'cls', { x, k, kind: 'cls' }); });

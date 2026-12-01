@@ -103,6 +103,8 @@ On écrit la classe après le mot, avec une barre : `mot/CLASSE`.
 | `"vers": { "type": "genre", "phrase": "…" }` | 04 : la phrase réécrite en changeant le genre (même nombre de mots) | `"La jeune exploratrice courageuse…"` |
 | `"adverbe": { "mot": "très", "complète": "difficile" }` | 15 : l'adverbe placé et le mot qu'il complète | |
 
+| `"fonctions": true` | 21 (et toutes les fonctions) | toutes les fonctions de la phrase sont annotées (S, COD, COI, ATT, CC, CdN, épithètes) : la phrase peut servir aux révisions de la notion 21 |
+
 ## Règles
 
 1. **Annoter tous les verbes conjugués de la phrase.** L'exercice « Clique sur les verbes conjugués » s'en sert.
@@ -110,6 +112,9 @@ On écrit la classe après le mot, avec une barre : `mot/CLASSE`.
 3. Le pronom réfléchi reste hors du verbe : `se met{se mettre|3s}`, `s'allonge{s'allonger|3s}`.
 4. Les mots élidés (`l'`, `qu'`, `n'`, `s'`, `j'`) sont des mots à part : `[j']S obéis{obéir|1s}`, `l'/DA arbre`.
 5. Une apposition n'appartient pas au sujet : `[Lu]S, le fils aîné de Li, se met{se mettre|3s} en marche`.
+
+6. Pour « Clique sur le CC de lieu / l'épithète / l'attribut… », l'application ne pose la question que s'il n'y a **qu'un seul** groupe de ce type annoté : dans une phrase annotée, annotez donc **tous** les CC, toutes les épithètes et tous les attributs.
+7. Les pronoms compléments (le, la, les, lui, leur…) ne sont pas annotés comme COD / COI dans les textes (la question « … quoi ? » ne s'y prête pas).
 
 ## Ce que le script vérifie
 

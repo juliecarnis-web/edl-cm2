@@ -79,16 +79,18 @@
       "validé": false
     },
     {
-      "phrase": "[Il]S traverse{traverser|3s} la/DA forêt, descend{descendre|3s} vers le/DA pied de la/DA Montagne et, à la/DA tombée du/DA jour, arrive{arriver|3s} à la/DA ferme isolée de son/DPO premier hôte.",
-      "validé": false
+      "phrase": "[Il]S traverse{traverser|3s} [la/DA forêt]COD, descend{descendre|3s} [vers le/DA pied [de la/DA Montagne]CDN]CCL et, [à la/DA tombée [du/DA jour]CDN]CCT, arrive{arriver|3s} [à la/DA ferme [isolée]EPI [de son/DPO [premier]EPI hôte]CDN]CCL.",
+      "validé": false,
+      "fonctions": true
     },
     {
       "phrase": "[Des/DI herbes]Sf poussent{pousser|3p} sur le/DA seuil et dans les/DA fissures des/DA murs.",
       "validé": false
     },
     {
-      "phrase": "Dans la/DA cour, [une/DI jeune fille vêtue d'une/DI robe de soie fanée]Sf distribue{distribuer|3s} du/DPA grain aux/DA poulets.",
-      "validé": false
+      "phrase": "[Dans la/DA cour]CCL, [une/DI [jeune]EPI fille vêtue d'une/DI robe [de soie]CDN [fanée]EPI]Sf distribue{distribuer|3s} [du/DPA grain]COD [aux/DA poulets]COI.",
+      "validé": false,
+      "fonctions": true
     },
     {
       "phrase": "[Il]S presse{presser|3s} le/DA pas et ferme{fermer|3s} le/DA portillon.",

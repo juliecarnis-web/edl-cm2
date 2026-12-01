@@ -19,7 +19,7 @@
       "validé": false
     },
     {
-      "phrase": "[Les/DA filles]Sf étaient{être|3p|imp} jolies, mais ne se lavaient{se laver|3p|imp} presque/ADV jamais/ADV.",
+      "phrase": "[Les/DA filles]Sf étaient{être|3p|imp} [jolies]ATT, mais ne se lavaient{se laver|3p|imp} presque/ADV jamais/ADV.",
       "validé": false
     },
     {
@@ -91,7 +91,7 @@
       "validé": false
     },
     {
-      "phrase": "[Il]S était{être|3s|imp} beau, riche, malin, avait{avoir|3s|imp} un/DI petit nez, et [il]S aimait{aimer|3s|imp} la/DA guerre.",
+      "phrase": "[Il]S était{être|3s|imp} beau, riche, malin, avait{avoir|3s|imp} un/DI [petit]EPI nez, et [il]S aimait{aimer|3s|imp} la/DA guerre.",
       "validé": false
     }
   ]
