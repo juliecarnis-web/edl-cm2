@@ -9,6 +9,7 @@ import * as store from './store.js';
 import { CONJ_FIELD, SUPPORT_FIELD, supportNoteText, $, $$, pickerHtml, pickerTools, wirePicker, orderedIds, solutionHtml, stripHtml, stars, notionLabel } from './ui.js';
 import { pickHtml } from './exercise.js';
 import { mountClassSetup } from './classroom.js';
+import { mountProf } from './prof.js';
 import { buildConceptSet, buildConcept, conceptTotal } from './content/qcm.js';
 
 const app = document.getElementById('app');
@@ -323,6 +324,7 @@ function route() {
   else if (path === 'reviser') reviseSelect();
   else if (path === 'entrainer') trainSelect();
   else if (path === 'classe') mountClassSetup({ setView, mount, params: params() });
+  else if (path === 'prof') mountProf({ setView, mount });
   else home();
 }
 window.addEventListener('hashchange', route);

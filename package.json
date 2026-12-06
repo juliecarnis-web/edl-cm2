@@ -6,7 +6,11 @@
   "scripts": {
     "corpus": "node tools/corpus.mjs",
     "test": "node tools/corpus.mjs && node tests/run.mjs",
-    "start": "npx --yes serve public"
+    "start": "npx --yes serve public",
+    "test:navigateur": "python3 tests/e2e.py",
+    "apercu": "node tools/bundle.mjs",
+    "chiffrer": "node tools/chiffrer.mjs",
+    "verifier": "node tools/verifier.mjs"
   },
   "license": "UNLICENSED"
 }

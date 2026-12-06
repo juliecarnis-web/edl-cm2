@@ -14,6 +14,8 @@ import { QCM, buildConcept, buildConceptSet } from '../public/js/content/qcm.js'
 import { NOTIONS } from '../public/js/content/notions.js';
 import { buildGroups, buildSession } from '../public/js/session.js';
 import { TEXTS } from '../public/js/content/corpus.js';
+import { readFileSync, existsSync } from 'node:fs';
+import { parseSelection, typo, chapOf, cahierLine } from '../public/js/prof.js';
 import * as n01 from '../public/js/gen/n01.js';
 
 let failures = 0, total = 0;
@@ -269,6 +271,93 @@ sortir sort sortons sortait sortions sortit sortîmes sortira sortirons est_sort
   ok(merged > 30, 'extrait', `seulement ${merged} extraits « clique sur tous les… »`);
   setSupport('toutes'); setConjMode('mix');
   console.log(`  support : ${merged} extraits multi-phrases tirés`);
+}
+
+// ───── 10. Espace enseignant : données privées (prive/, absentes du dépôt public) et fichiers chiffrés (public/prof/)
+{
+  const U = (f) => new URL(`../${f}`, import.meta.url);
+  ok(/^prive\/$/m.test(readFileSync(U('.gitignore'), 'utf8')), '.gitignore', 'le dossier prive/ doit être ignoré par git');
+  ok(/^dist\/$/m.test(readFileSync(U('.gitignore'), 'utf8')), '.gitignore', 'le dossier dist/ (aperçu) doit être ignoré par git');
+  ok(existsSync(U('prive/manuel.pdf')) || !existsSync(U('prive')), 'prive/manuel.pdf', 'manuel PDF absent');
+  ok(existsSync(U('public/fonts/PlaywriteFRModerne-VariableFont_wght.ttf')), 'police', 'Playwrite FR Moderne doit être intégrée (public/fonts/)');
+  ok(!/Playwrite/.test(readFileSync(U('public/index.html'), 'utf8').replace(/<link rel="preload"[^>]*>/, '').replace(/<!--[\s\S]*?-->/g, '')), 'police', 'Playwrite ne doit plus venir de Google Fonts');
+  if (existsSync(U('prive/exercices.mjs'))) {
+    const { EXERCICES: EX, CHAPITRES: CH } = await import('../prive/exercices.mjs');
+    const strip = (h) => h.replace(/<[^>]+>/g, '');
+    const PDF = existsSync(U('prive/manuel.txt')) ? readFileSync(U('prive/manuel.txt'), 'utf8') : '';
+    // Comparaison avec le texte du PDF : sans espaces, sans traits de trous, apostrophes unifiées.
+    const flat = (t) => t.replace(/[’‘]/g, "'").replace(/_+/g, '').replace(/\s+/g, '').replace(/ /g, '');
+    const FPDF = flat(PDF);
+    // Coquilles du manuel corrigées dans la recopie (validé par l'enseignante) : texte du PDF → texte recopié.
+    const COQUILLES = { amarrrent: 'amarrent', 'être – préparer – ranger – visiter – offrir': 'Verbes : partir – préparer – ranger – visiter – déposer' };
+    const fromPdf = (t) => Object.entries(COQUILLES).reduce((a, [x, y]) => a.replaceAll(x, y), t);
+    const FPDF2 = flat(fromPdf(PDF));
+    const PRETS = [...new Set(EX.map((e) => chapOf(e.n)))];
+    ok(new Set(EX.map((e) => e.n)).size === EX.length, 'exercices du manuel', 'numéros en double');
+    ok(Object.keys(CH).length === 23 && Object.keys(CH).every((c, k) => c === String(k) && CH[c].titre && CH[c].consigne && CH[c].notion === String(k).padStart(2, '0')), 'chapitres du manuel', '23 chapitres (0 à 22) avec titre, consigne et notion');
+    // Les titres des chapitres sont ceux des notions de l'appli (mêmes numéros).
+    for (const c of Object.keys(CH)) ok(NOTIONS.find((n) => n.id === CH[c].notion), `chapitre ${c}`, 'notion de l’appli introuvable');
+    for (const c of PRETS) ok(EX.filter((e) => chapOf(e.n) === c).length === 10, `chapitre ${c}`, `10 exercices attendus (${EX.filter((e) => chapOf(e.n) === c).length})`);
+    if (PDF) for (const c of Object.keys(CH)) {
+      const cons = flat(strip(CH[c].consigne));
+      ok(FPDF.includes(cons), `chapitre ${c}`, `consigne différente du manuel : ${strip(CH[c].consigne)}`);
+    }
+    for (const e of EX) {
+      const w = `manuel ${e.n}`, c = chapOf(e.n);
+      ok(/^(\d\d|1\d\d|2[0-2]\d)$/.test(e.n) && CH[c] && Number(c) === Math.floor(Number(e.n) / 10), w, 'numéro ou chapitre');
+      ok(e.items.length > 0 && e.items.every((it) => strip(it.q).trim().length > 3 && strip(it.c).trim().length > 3), w, 'chaque question doit avoir sa correction');
+      for (const f of [e.banner, e.img].filter(Boolean)) ok(existsSync(U(`prive/img/${f}`)), w, `image ${f} absente de prive/img/`);
+      e.items.forEach((it, k) => {
+        const wi = `${w}.${k + 1}`;
+        // Fidélité au manuel : chaque question recopiée se retrouve dans le texte du PDF.
+        if (PDF) ok(FPDF2.includes(flat(strip(it.q.replace(/<span class="trou"><\/span>/g, '')))), wi, `texte différent du manuel : ${strip(it.q).slice(0, 90)}`);
+        // Le verso des BEX n'écrit que ce que l'élève écrit (pas de remarque ni d'« aussi possible »).
+        const cl = cahierLine(e, it);
+        ok(!/class="alt"|aussi possible|<i>/.test(cl), wi, 'ligne du cahier : sans remarque pour l’enseignant');
+        const trous = (it.q.match(/class="trou"/g) || []).length;
+        if (trous) {
+          // Chaque trou a sa réponse en gras, et la correction reprend le texte du manuel hors des trous.
+          ok((it.c.match(/<b>/g) || []).length === trous, wi, `trous (${trous}) et réponses en gras (${(it.c.match(/<b>/g) || []).length})`);
+          const horsPnew = it.q.replace(/<span class="pnew">[\s\S]*?<\/span>/g, '');
+          if (horsPnew.includes('class="trou"')) {
+          const parts = strip(it.q.replace(/<span class="pnew">[\s\S]*?<\/span>/g, '').replace(/<span class="trou"><\/span>/g, '\u0001')).split('\u0001').map((p) => p.trim()).filter(Boolean);
+          const sc = strip(it.c);
+          let pos = 0, fine = true;
+          for (const part of parts) { const j = sc.indexOf(part, pos); if (j < 0) { fine = false; break; } pos = j + part.length; }
+          ok(fine, wi, `la correction doit reprendre le texte du manuel : ${strip(it.q).slice(0, 80)}`);
+          }
+        }
+        if (c === '0') {
+          const NEG = /(?<!\p{L})(ne(?!\p{L})|n['’])/u;
+          const neg = NEG.test(strip(it.q));
+          ok(strip(it.c).startsWith(`Phrase ${neg ? 'négative' : 'affirmative'} → `), wi, 'forme de la phrase du manuel');
+          const t = strip(it.c.replace(/ ?<i class="alt">[\s\S]*?<\/i>/g, '')).split(' → ')[1] || '';
+          ok(NEG.test(t) !== neg, wi, 'la phrase transposée doit être dans l’autre forme');
+        }
+        if (c === '2') ok(/^<b>/.test(it.c) && !/^(Tu|Vous) /.test(strip(it.c)), wi, 'impératif : verbe en tête, sans sujet');
+        if (c === '2') ok(!/^\S+es\b/.test(strip(it.c)) || /^\S+ss?es\b/.test(strip(it.c)), wi, 'impératif : pas de -s avec « tu » pour les verbes en -er');
+      });
+    }
+    // Sélection : « 00, 13, 25 », plages, chapitres, numéros à 3 chiffres, numéros inconnus.
+    const sel = parseSelection('00, 13 25 ; 20-21 ch1 x 230', EX);
+    ok(JSON.stringify(sel.list) === JSON.stringify(['00', '13', '25', '20', '21', '10', '11', '12', '14', '15', '16', '17', '18', '19']) && sel.unknown.join() === 'x,230', 'sélection', `lecture de « 00, 13 25 ; 20-21 ch1 x 230 » : ${JSON.stringify(sel)}`);
+    ok(parseSelection('00, 13, 25', EX).list.join() === '00,13,25', 'sélection', 'lecture de « 00, 13, 25 »');
+    ok(parseSelection('5', EX).list.join() === '05', 'sélection', '« 5 » = exercice 05');
+    const s4 = parseSelection('105, 98-101, ch10, ch22, 229', EX);
+    if (EX.some((e) => e.n === '105')) ok(s4.list.slice(0, 5).join() === '105,98,99,100,101' && s4.list.includes('229'), 'sélection', `numéros à 3 chiffres : ${JSON.stringify(s4)}`);
+    else ok(!s4.unknown.length && s4.later.includes('105') && s4.later.includes('229') && s4.later.includes('chapitre 22'), 'sélection', `numéros à 3 chiffres pas encore saisis signalés : ${JSON.stringify(s4)}`);
+    ok(parseSelection('20-25', EX).list.join() === '20,21,22,23,24,25', 'sélection', 'plage « 20-25 »');
+  }
+  ok(typo('Viens-tu ? Oui ! Note : ceci ; « bien »') === 'Viens-tu ? Oui ! Note : ceci ; « bien »', 'typographie', 'espace insécable avant ? ! : ; et dans les guillemets');
+  ok(typo('<span class="trou"></span> ?') === '<span class="trou"></span> ?', 'typographie', 'balises intactes');
+  for (const f of ['exos.bin', 'manuel.bin', 'cle.json']) {
+    const u = U(`public/prof/${f}`);
+    if (!existsSync(u)) continue;
+    const head = readFileSync(u).subarray(0, 6000).toString('latin1');
+    ok(!/%PDF|Consigne|consigne|ETUDE|trou|Recopie|phrase|Verbes/.test(head), `public/prof/${f}`, 'fichier publié en clair : il doit être chiffré');
+  }
+  const idx = readFileSync(U('public/index.html'), 'utf8');
+  ok(idx.includes('href="#prof"'), 'index.html', 'lien « Espace enseignant » en bas de page');
 }
 
 console.log(`\n${failures ? '✗' : '✓'} ${total} contrôles, ${failures} échec(s). ${all.length} exercices possibles à partir de ${TEXTS.reduce((a, t) => a + t.phrases.length, 0)} phrases annotées.`);
