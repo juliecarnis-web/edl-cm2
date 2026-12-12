@@ -17,6 +17,7 @@ import { TEXTS } from '../public/js/content/corpus.js';
 import { readFileSync, existsSync } from 'node:fs';
 import { parseSelection, typo, chapOf, cahierLine } from '../public/js/prof.js';
 import * as n01 from '../public/js/gen/n01.js';
+import { testerBanque } from './qcm-banque.mjs';
 
 let failures = 0, total = 0;
 const fail = (where, msg) => { failures++; if (failures < 25) console.error(`✗ ${where} — ${msg}`); };
@@ -359,6 +360,9 @@ sortir sort sortons sortait sortions sortit sortîmes sortira sortirons est_sort
   const idx = readFileSync(U('public/index.html'), 'utf8');
   ok(idx.includes('href="#prof"'), 'index.html', 'lien « Espace enseignant » en bas de page');
 }
+
+// ───── 11. Banque de QCM (40 questions par chapitre, version en ligne inchangée, qualité) ─────
+testerBanque(ok);
 
 console.log(`\n${failures ? '✗' : '✓'} ${total} contrôles, ${failures} échec(s). ${all.length} exercices possibles à partir de ${TEXTS.reduce((a, t) => a + t.phrases.length, 0)} phrases annotées.`);
 process.exit(failures ? 1 : 0);

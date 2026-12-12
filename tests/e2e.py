@@ -353,6 +353,39 @@ def prof_check(page, size):
     ok(page.evaluate("() => !localStorage.getItem('cm2-edl-prof') && !sessionStorage.getItem('cm2-edl-prof')"), where, 'Verrouiller doit oublier le mot de passe')
 
 
+def qcm_tni_all(page):
+    """Toutes les questions de QCM, une par une, en mode « En classe » QCM au TNI (1920 × 1080) :
+    question puis réponse avec explication, aucun défilement, texte d'au moins 16 px.
+    Lancé en dernier pour la taille TNI : l'écran de réglages garde le nombre d'écrans choisi (60)."""
+    where = '[tni] QCM au TNI'
+    total = page.evaluate("async () => { const { QCM } = await import('./js/content/qcm.js'); return Object.fromEntries(Object.entries(QCM).map(([k, v]) => [k, v.length])); }")
+    mesure = """() => { const f = document.querySelector('.flash'); let fs = 99;
+        const w = document.createTreeWalker(f, NodeFilter.SHOW_TEXT);
+        while (w.nextNode()) { const n = w.currentNode, e = n.parentElement;
+          if (!n.textContent.trim() || !e.offsetParent || e.closest('.ftop, .fbar, .fnav, .fctrl, .lvl, button, .fkeys, .kbd')) continue;
+          fs = Math.min(fs, parseFloat(getComputedStyle(e).fontSize)); }
+        const over = [...f.querySelectorAll('*')].reduce((m, e) => Math.max(m, e.scrollHeight - e.clientHeight > 1 && getComputedStyle(e).overflowY !== 'visible' ? e.scrollHeight - e.clientHeight : 0), 0);
+        return [Math.max(document.documentElement.scrollHeight - innerHeight, over), fs, document.querySelector('.fq')?.innerText || '']; }"""
+    for nid in sorted(total):
+        nav(page, f'#classe?n={nid}&m=qcm&c=60&t=0')
+        page.wait_for_selector('#launch')
+        page.click('#launch')
+        page.wait_for_selector('.flash')
+        vus = set()
+        for k in range(total[nid]):
+            page.wait_for_selector('.fq')
+            for etat in ('question', 'réponse'):
+                d, fs, q = page.evaluate(mesure)
+                if etat == 'question': vus.add(q)
+                lab = f'{where} {nid} écran {k + 1} ({etat}) « {q[:60]} »'
+                ok(d <= 2, lab, f'défilement de {d} px')
+                ok(fs >= 15.9, lab, f'texte de {fs} px (16 au moins)')
+                if etat == 'question':
+                    page.keyboard.press('Space'); page.wait_for_selector('.fans')
+            page.keyboard.press('ArrowRight')
+        ok(len(vus) == total[nid], f'{where} {nid}', f'{len(vus)} questions vues sur {total[nid]}')
+
+
 def main():
     srv = serve()
     exe = shutil.which('google-chrome') or shutil.which('chromium')
@@ -371,6 +404,9 @@ def main():
             no_overflow(page, f'[{size}] accueil')
             keyboard_and_contrast(page, size)
             prof_check(page, size)
+            if 'qcm' in sys.argv[1:]:
+                if size == 'tni': qcm_tni_all(page)
+                ctx.close(); continue
             if 'prof' in sys.argv[1:]:
                 ctx.close(); continue
             kinds = set()
@@ -383,6 +419,8 @@ def main():
             flow_class(page, size)
             flow_class(page, size, support='longue')
             flow_class(page, size, mode='qcm')
+            if size == 'tni':
+                qcm_tni_all(page)  # en dernier : l'écran de réglages garde le nombre d'écrans choisi
             print(f'  {size} : parcours terminés (types vus en Apprendre : {", ".join(sorted(kinds))})')
             ctx.close()
         browser.close()
